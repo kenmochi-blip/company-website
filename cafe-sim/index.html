@@ -329,6 +329,123 @@
 
 <script src="data.js"></script>
 <script src="app.js"></script>
+
+<!-- ========== アクセス解析（GA4カスタムイベント） ==========
+     ★重要★ 計測コードは必ずこの index.html に置くこと。
+     cafe-sim/app.js・data.js・style.css は acc-game リポジトリからの
+     自動同期（"Sync cafe-sim from acc-game"）で丸ごと上書きされるため、
+     app.js に書くと次の同期で消える（2026-08-10 に実際に消失）。
+     index.html は同期対象外なので安全。
+
+     app.js の内部関数には手を触れず、ボタンのクリックと
+     サマリー画面の表示を外側から監視してイベントを送る方式。
+     app.js の実装が変わっても壊れにくい。 -->
+<script>
+(function () {
+  'use strict';
+
+  function track(name, params) {
+    if (typeof gtag !== 'function') return;   // GAタグが無い環境では何もしない
+    try { gtag('event', name, params || {}); } catch (e) { /* 計測失敗で本体を壊さない */ }
+  }
+
+  function totalSteps() {
+    return (typeof STEPS !== 'undefined' && STEPS) ? STEPS.length : undefined;
+  }
+
+  function stepInfo(id) {
+    var info = { step_number: id };
+    if (typeof STEPS !== 'undefined' && STEPS) {
+      for (var i = 0; i < STEPS.length; i++) {
+        if (STEPS[i].id === id) {
+          info.step_title = STEPS[i].title;
+          info.phase      = STEPS[i].phase;
+          break;
+        }
+      }
+    }
+    return info;
+  }
+
+  function onClick(id, fn) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('click', fn);
+  }
+
+  function isHidden(el) {
+    return !el || el.classList.contains('hidden');
+  }
+
+  function init() {
+    // 「開始する」= イントロを抜けた
+    onClick('btn-start', function () {
+      track('sim_start', { total_steps: totalSteps() });
+    });
+
+    // 「さっそく始める」= 実際に取引が始まった
+    onClick('btn-tutorial-start', function () {
+      track('sim_game_start', { total_steps: totalSteps() });
+    });
+
+    // BS/PL入門を開いた（会計の前提知識が足りているかの指標）
+    function primer() { track('sim_primer_open', {}); }
+    onClick('btn-open-primer', primer);
+    onClick('btn-primer-help', primer);
+
+    // どのステップまで進んだか（1ステップにつき1回だけ送信）
+    // app.js のハンドラが先に登録されているため、ここが動く時点で実行は完了している
+    var seen = {};
+    onClick('btn-execute', function () {
+      if (typeof state === 'undefined' || !state.stepExecuted) return;
+      var id = state.currentStep;
+      if (!id || seen[id]) return;
+      seen[id] = true;
+      track('sim_step', stepInfo(id));
+    });
+
+    // 解説を開いた（閉じた時は送らない）
+    onClick('btn-explain', function () {
+      if (isHidden(document.getElementById('panel-explanation'))) return;
+      track('sim_explanation_open', {
+        step_number: (typeof state !== 'undefined') ? state.currentStep : undefined
+      });
+    });
+
+    // 最初からやり直した
+    onClick('btn-reset', function () {
+      seen = {};
+      track('sim_reset', {});
+    });
+
+    // 完走（サマリー画面が表示されたら）
+    var summary = document.getElementById('summary-overlay');
+    if (summary && typeof MutationObserver !== 'undefined') {
+      var wasVisible = !isHidden(summary);
+      new MutationObserver(function () {
+        var visible = !isHidden(summary);
+        if (visible === wasVisible) return;   // 表示/非表示が変わった時だけ
+        wasVisible = visible;
+        if (!visible) return;
+        var params = { total_steps: totalSteps() };
+        try {
+          var t = computeTotals();
+          params.total_assets = t.bsLeft;
+          params.net_income   = t.plRight - t.plLeft;
+        } catch (e) { /* 金額が取れなくても完走自体は記録する */ }
+        track('sim_complete', params);
+      }).observe(summary, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+  // app.js も DOMContentLoaded で初期化するが、app.js の方が先に登録されるため
+  // 実行順は app.js → この処理 になる
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
 </body>
 </html>
 
