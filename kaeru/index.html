@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>かえるの最短ジャンプ</title>
+<meta name="description" content="3つの計算ボタンで、かえるを目標の花まで最短の手数で跳ばす数字パズル。無料・登録不要。">
+<link rel="canonical" href="https://smartandsmooth.com/kaeru/">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="かえるの最短ジャンプ">
+<meta property="og:description" content="最短の手数で花に着けるか？ 1分で遊べる数字パズル">
+<meta property="og:image" content="https://smartandsmooth.com/kaeru/ogp.png">
+<meta property="og:url" content="https://smartandsmooth.com/kaeru/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-VB7F17M5ZF"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-VB7F17M5ZF');</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light;--deep:#0b5563;--pond:#127a86;--ink:#06343d;--foam:#e9fbf7;--leaf:#8fd14f;--pink:#ff6f9f;--sun:#ffd34e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:#fff;font:500 16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+main{max-width:560px;min-height:100%;margin:auto;display:flex;flex-direction:column}
+button{font:inherit;font-weight:800;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{background:#bdeef0;color:var(--ink);padding:14px 16px 8px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:20px;line-height:1.2;margin:0;font-weight:800}
+#lang{background:#fff;color:var(--ink);border-radius:22px;border:0;min-height:44px;padding:0 10px;font-family:inherit;font-size:16px;font-weight:800;max-width:140px}
+#lang:focus-visible{outline:3px solid var(--ink)}
+#bar{position:absolute;left:16px;top:12px;display:flex;gap:8px}
+#bar b{border-radius:18px;padding:5px 14px;font-weight:800;font-size:15px;background:#fff;color:var(--ink)}
+#bar #lv{background:var(--ink);color:#fff;font-size:18px}
+#pond{position:relative}
+#lv{transform-origin:20% 50%;z-index:2}
+.pt{position:absolute;pointer-events:none;width:14px;height:20px;margin:-10px -7px;border-radius:80% 10% 80% 30%;z-index:1}
+.ring{position:absolute;pointer-events:none;border:4px solid var(--sun);border-radius:40px}
+@keyframes pop{0%{opacity:0;transform:translateY(40px) scale(.85)}65%{opacity:1;transform:translateY(-6px) scale(1.03)}100%{opacity:1;transform:none}}
+#done.party{animation:pop .5s .75s both}
+#done.party #pt{animation:pop .45s 1.05s both}
+</style>
+<header><h1 id="ttl"></h1><select id="lang" aria-label="Language"></select></header>
+<style>
+#scene{display:block;width:100%;height:auto;background:#bdeef0}
+#scene text{font-weight:800;text-anchor:middle;font-family:inherit}
+</style>
+<div id="pond"><svg id="scene" viewBox="0 0 360 236" role="img" aria-label="池の数直線">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bdeef0"/><stop offset="1" stop-color="#e9fbf0"/></linearGradient>
+<linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ba3a8"/><stop offset="1" stop-color="#0b5563"/></linearGradient></defs>
+<rect width="360" height="160" fill="url(#sky)"/>
+<circle cx="296" cy="34" r="19" fill="#ffd34e"/>
+<path d="M0 126Q50 84 112 112T226 100T360 110V160H0Z" fill="#a5dcc0"/>
+<path d="M0 142Q70 112 150 132T360 126V160H0Z" fill="#6fc09c"/>
+<rect y="150" width="360" height="86" fill="url(#wat)"/>
+<g stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"><path d="M20 214h38M96 224h26M168 212h44M262 222h34M318 208h22"/></g>
+<g fill="none" stroke="#3f8f5f" stroke-width="3" stroke-linecap="round"><path d="M10 162Q12 128 6 104M18 162Q20 132 27 114M350 162Q346 126 354 98"/></g>
+<g fill="#8a5a3b"><rect x="3" y="92" width="6" height="18" rx="3"/><rect x="24" y="102" width="6" height="16" rx="3"/><rect x="351" y="86" width="6" height="18" rx="3"/></g>
+<g id="arcs" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round"></g>
+<g id="pads"></g>
+<g id="flower"><ellipse cy="4" rx="19" ry="6" fill="#4c9a3c"/><g stroke="#d94579" stroke-width=".8"><path d="M0 1Q-22-2-19-14Q-8-12 0 1Z" fill="#ff9fc0"/><path d="M0 1Q22-2 19-14Q8-12 0 1Z" fill="#ff9fc0"/><path d="M0 1Q-14-10-9-21Q1-15 0 1Z" fill="#ff86af"/><path d="M0 1Q14-10 9-21Q-1-15 0 1Z" fill="#ff86af"/><path d="M0 1Q-8-14 0-26Q8-14 0 1Z" fill="#ff6f9f"/></g><rect x="-20" y="14" width="40" height="22" rx="11" fill="#ff6f9f"/><text id="gt" y="30" font-size="15" fill="#3d0619"></text></g>
+<g id="frog"><g id="face"><path d="M-15 2Q-23-3-17-10Q-10-9-9 0Z" fill="#4c9a3c"/><path d="M15 2Q23-3 17-10Q10-9 9 0Z" fill="#4c9a3c"/><ellipse cy="-9" rx="15" ry="12" fill="#7cc642"/><ellipse cy="-5" rx="10" ry="7" fill="#dff3b4"/><circle cx="-8" cy="-21" r="6.5" fill="#7cc642"/><circle cx="8" cy="-21" r="6.5" fill="#7cc642"/><circle cx="-8" cy="-21.500" r="4.200" fill="#fff"/><circle cx="8" cy="-21.500" r="4.200" fill="#fff"/><circle cx="-7" cy="-21" r="2.300" fill="#06343d"/><circle cx="9" cy="-21" r="2.300" fill="#06343d"/><path d="M-7-11Q0-6 7-11" fill="none" stroke="#2f6b22" stroke-width="1.800" stroke-linecap="round"/><circle cx="-11" cy="-11" r="2" fill="#ff9fc0"/><circle cx="11" cy="-11" r="2" fill="#ff9fc0"/><g id="hat"></g></g></g>
+</svg><div id="bar"><b id="lv"></b><b id="cmb"></b></div></div>
+<style>
+#play{flex:1;padding:14px 16px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+#now{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center}
+#now small{display:block;font-size:14px;color:#c4eef0}
+#now b{font-size:46px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}
+#now i{font-style:normal;font-size:14px;background:#083f4a;border-radius:14px;padding:6px 12px}
+#goal{color:var(--sun)}
+#ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#ops button{height:74px;border-radius:20px;font-size:30px;background:var(--leaf);color:#123a08;box-shadow:0 6px 0 #4c9a3c}
+#ops button:active{transform:translateY(4px);box-shadow:0 2px 0 #4c9a3c}
+#msg{margin:4px 0 0;min-height:48px;text-align:center;font-size:15px;color:#e9fbf7}
+#sub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#sub button{min-height:56px;border-radius:16px;background:#083f4a;color:#fff;font-size:15px;line-height:1.25;padding:6px 4px}
+#sub small{display:block;font-size:13px;font-weight:500;color:#c4eef0}
+#done{background:#fff;color:var(--ink);border-radius:24px;padding:18px;text-align:center;display:grid;gap:10px}
+#ask{background:#fff;color:var(--ink);border-radius:20px;padding:16px;text-align:center;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#ask p{grid-column:1/-1;margin:0;font-weight:800}
+#ask button{min-height:54px;border-radius:16px;background:var(--leaf);color:#123a08}
+#ask #yes{background:#ffd3e0;color:#3d0619}
+.lvl{display:block;font-size:26px;line-height:1.3;font-weight:800}
+.lvl.dn{color:#c21f58}.lvl.upp{color:#2c7a1f}
+#bar #lv.dn{background:#c21f58}#bar #lv.upp{background:#2c7a1f}
+#pic{display:grid;gap:10px}#shot{display:block;width:100%;border-radius:16px;-webkit-touch-callout:default}
+#done p{margin:0;font-size:15px;overflow-wrap:anywhere}
+#pt{outline:0;font-size:28px;line-height:1.25;font-weight:800}
+.way{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:4px 6px;font-weight:800;font-size:18px;line-height:1.2}
+.way i{font-style:normal;display:grid;justify-items:center;font-size:16px}
+.way small{font-size:14px;background:var(--leaf);color:#123a08;border-radius:8px;padding:1px 7px}
+#trail{min-height:44px}
+#done button{min-height:54px;border-radius:18px;font-size:17px;background:var(--pink);color:#3d0619}
+#done button.b{background:#e0f4f3;color:var(--ink)}
+</style>
+<section id="play">
+<div id="now"><div><small id="l1"></small><b id="cur"></b></div><i id="cnt"></i><div><small id="l2"></small><b id="goal"></b></div></div>
+<div id="ops"></div>
+<p id="msg" aria-live="polite" aria-atomic="true"></p>
+<div id="sub"><button id="undo"></button><button id="reset"></button><button id="give"></button></div>
+<div id="ask" hidden><p id="q" tabindex="-1"></p><button id="no"></button><button id="yes"></button></div>
+<div id="trail" class="way"></div>
+<div id="done" hidden><div id="pt" tabindex="-1"></div><p id="why"></p><div id="ex" class="way"></div><button id="next"></button><button id="share" class="b"></button><button id="rank2" class="b"></button><div id="pic" hidden><img id="shot" alt=""><p id="tip" tabindex="-1"></p><button id="keep" class="b" hidden></button></div></div>
+<p id="best"></p><button id="rank"></button>
+</section>
+<style>
+#rank{min-height:52px;border-radius:16px;background:#083f4a;color:var(--sun);font-size:16px}
+#board{border:0;padding:0;width:min(520px,100vw - 24px);max-height:88dvh;border-radius:24px;background:#fff;color:var(--ink)}
+#board::backdrop{background:rgba(3,30,36,.75)}
+#board header{background:none;padding:16px 16px 8px}
+#board h2{margin:0;font-size:22px;font-weight:800}
+#shut{width:44px;height:44px;border-radius:50%;background:#e0f4f3;color:var(--ink);font-size:22px;line-height:1}
+#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 16px}
+#tabs button{min-height:52px;border-radius:14px;background:#e0f4f3;color:var(--ink);font-size:14px;line-height:1.2;padding:4px}
+#tabs small{display:block;font-weight:500;font-size:13px}
+#tabs [aria-pressed=true]{background:var(--ink);color:#fff}
+#list{list-style:none;margin:12px 16px;padding:0;min-height:120px}
+#list li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 8px;border-bottom:1px solid #dcefee;font-weight:800}
+#list li>:nth-child(2){overflow-wrap:anywhere}
+#list li>:last-child{font-size:20px;font-variant-numeric:tabular-nums}
+#list .me{background:#fff3c4;border-radius:10px}
+#list .say{display:block;border:0;text-align:center;font-weight:500;padding:32px 8px}
+#join{background:#e0f4f3;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+#join label,#join p{grid-column:1/-1;margin:0;font-size:14px}
+#join label{font-weight:800;font-size:16px}
+#join input{font:800 16px/1.2 "M PLUS Rounded 1c",sans-serif;min-height:48px;border:2px solid #7fbdbf;border-radius:14px;padding:0 12px;color:var(--ink);background:#fff}
+#join button{min-height:48px;border-radius:14px;background:var(--leaf);color:#123a08;padding:0 18px;font-size:16px}
+#join #gone{grid-column:1/-1;background:none;color:#9c1b48;font-size:14px;min-height:44px;text-decoration:underline}
+#join #err{color:#9c1b48;font-weight:800}
+#best{margin:auto 0 0;text-align:center;font-size:14px;color:#c4eef0}
+#fest{position:fixed;inset:0;z-index:9;width:100%;padding:0;overflow:hidden;background:#083f4a;color:#fff;display:grid;place-items:center;align-content:center;gap:18px}
+#rays{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax;background:repeating-conic-gradient(#0f6673 0 10deg,#083f4a 10deg 20deg);animation:spin 24s linear infinite}
+#medal{position:relative;width:min(64vw,270px);aspect-ratio:1;border-radius:50%;background:var(--sun);border:12px solid #fff1b8;outline:8px solid #e0a51c;color:#5b3a00;display:grid;place-items:center;align-content:center;animation:stamp .7s cubic-bezier(.2,1.5,.4,1) both}
+#medal small{font-size:24px;line-height:1.1}#medal b{font-size:112px;line-height:1;font-weight:800}
+#fest svg{position:relative;width:170px;height:130px;margin-top:-60px;overflow:visible;animation:pop .6s .5s both}
+#cheer{position:relative;font-size:34px;line-height:1.2;padding:0 16px;animation:pop .5s .8s both}
+.gold{position:absolute;top:-30px;width:12px;height:18px;border-radius:80% 10% 80% 30%;animation:fall linear both}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes stamp{0%{transform:scale(3) rotate(-25deg);opacity:0}60%{opacity:1}100%{transform:none}}
+@keyframes fall{to{transform:translate(30px,115vh) rotate(600deg)}}
+</style>
+<dialog id="board" aria-labelledby="bt"><header><h2 id="bt"></h2><button id="shut" aria-label="×">×</button></header>
+<div id="tabs"><button data-b="week"></button><button data-b="all"></button><button data-b="level"></button></div>
+<ol id="list" aria-live="polite"></ol>
+<form id="join"><label for="nick" id="nl"></label><input id="nick" maxlength="12" autocomplete="off"><button id="send"></button><p id="err" role="alert"></p><p id="note"></p><button id="gone" type="button"></button></form></dialog>
+<button id="fest" hidden><span id="rays"></span><span id="medal"><small id="fl"></small><b id="fn"></b></span><svg viewBox="-34 -48 68 52" aria-hidden="true"><use href="#face"/></svg><span id="cheer"></span><span id="rain"></span></button>
+</main>
+<script type="module">
+import { calc, make, seedOf, week } from './core.js';
+// 言語を足すときは、この表に1つ加えるだけでよい
+const T={
+ ja:{name:'日本語',rank:"ランキング",wk:"今週",al:"全期間",st:"一発連続",nick:"ニックネーム（12文字まで）",join:"参加する",edit:"変更する",note:"本名は書かないでください。参加後は、記録を更新するたびに自動で載ります。",empty:"まだ記録がありません。最初の1人になろう！",bad2:"ランキングを読み込めませんでした",first:"レベル1を解くと参加できます",err:"送信できませんでした。少し待ってもう一度お試しください",del:"ランキングから自分の記録を消す",gone:"消しました",best:'自己ベスト',ttl:'かえるの最短ジャンプ',lv:'レベル',cmb:n=>`一発連続 ${n}`,now:'いまの数',goal:'目標',cnt:(n,m)=>`${n}手 / 最短${m}手`,
+  undo:'1手戻す',reset:'やり直す',give:'答えを見る',down:'レベル−1',ends:'連続は途切れる',hi:'計算ボタンで跳ばして、最短の手数で花に着くとレベルアップ',think:'じっくり考えてから跳んで大丈夫です',
+  div:(a,n)=>`${a}は${n}で割り切れないので跳べません`,out:'0〜999の外には跳べません',none:'まだ跳んでいません',sure:'答えを見るとレベルが下がります',sure1:'答えを見ますか？ レベル1なので下がりません',no:'自分で考える',
+  up:n=>`レベル${n}に上がった！`,one:'一発で最短',ok:'最短で到着',near:'着いた！ でも最短ではない',more:n=>`あと${n}手短くできます`,gave:'答えを見たのでレベルダウン',gave1:'次は自力で跳んでみよう',ans:'最短の跳び方',next:'次の問題へ',retry:'もう一度挑む',
+  share:'画像でシェア',tip:'画像を長押しすると、共有・コピー・保存ができます',save:'画像を保存',bad:'画像を作れませんでした',clear:n=>`レベル${n}に到達！`,ask:n=>`最短${n}手。解ける？`},
+ en:{name:'English',rank:"Ranking",wk:"This week",al:"All time",st:"Streak",nick:"Nickname (up to 12 characters)",join:"Join",edit:"Update",note:"Please do not use your real name. After you join, new records are added automatically.",empty:"No records yet. Be the first!",bad2:"Could not load the ranking",first:"Solve level 1 to join",err:"Could not send. Please wait a moment and try again",del:"Remove my records from the ranking",gone:"Removed",best:'Your best',ttl:'Frog Fewest Hops',lv:'Level',cmb:n=>`First-try streak ${n}`,now:'Now',goal:'Goal',cnt:(n,m)=>`${n} / best ${m} hops`,
+  undo:'Undo',reset:'Restart',give:'See answer',down:'Level −1',ends:'Ends streak',hi:'Use the buttons to hop. Reach the flower in the fewest hops to level up',think:'Take your time before you hop',
+  div:(a,n)=>`${a} does not divide evenly by ${n}`,out:'You can only hop between 0 and 999',none:'You have not hopped yet',sure:'Seeing the answer costs you a level',sure1:'See the answer? You are on level 1, so you will not drop',no:'Keep trying',
+  up:n=>`Up to level ${n}!`,one:'Fewest hops, first try',ok:'Fewest hops',near:'You made it, but not in the fewest hops',more:n=>`It can be done in ${n} fewer`,gave:'You saw the answer, so you drop a level',gave1:'Try the next one yourself',ans:'The shortest way',next:'Next puzzle',retry:'Try again',
+  share:'Share as image',tip:'Press and hold the image to share, copy or save it',save:'Save image',bad:'Could not make the image',clear:n=>`Reached level ${n}!`,ask:n=>`Can you do it in ${n}?`},
+ es:{name:'Español',rank:"Clasificación",wk:"Esta semana",al:"Histórico",st:"Racha",nick:"Apodo (hasta 12 caracteres)",join:"Unirme",edit:"Cambiar",note:"No uses tu nombre real. Tras unirte, tus nuevos récords se añaden solos.",empty:"Aún no hay récords. ¡Sé el primero!",bad2:"No se pudo cargar la clasificación",first:"Resuelve el nivel 1 para unirte",err:"No se pudo enviar. Espera un momento e inténtalo de nuevo",del:"Quitar mis récords de la clasificación",gone:"Eliminado",best:'Tu récord',ttl:'Rana: menos saltos',lv:'Nivel',cmb:n=>`Racha a la primera ${n}`,now:'Ahora',goal:'Meta',cnt:(n,m)=>`${n} / mínimo ${m}`,
+  undo:'Deshacer',reset:'Reiniciar',give:'Ver solución',down:'Nivel −1',ends:'Corta la racha',hi:'Salta con los botones. Llega a la flor con el mínimo de saltos para subir de nivel',think:'Piensa con calma antes de saltar',
+  div:(a,n)=>`${a} no es divisible entre ${n}`,out:'Solo puedes saltar entre 0 y 999',none:'Aún no has saltado',sure:'Ver la solución te baja un nivel',sure1:'¿Ver la solución? Estás en el nivel 1, así que no bajarás',no:'Seguir pensando',
+  up:n=>`¡Subes al nivel ${n}!`,one:'Mínimo de saltos a la primera',ok:'Mínimo de saltos',near:'¡Llegaste! Pero hay un camino más corto',more:n=>`Se puede con ${n} menos`,gave:'Viste la solución y bajas un nivel',gave1:'Intenta la próxima por tu cuenta',ans:'El camino más corto',next:'Siguiente reto',retry:'Intentar de nuevo',
+  share:'Compartir imagen',tip:'Mantén pulsada la imagen para compartirla, copiarla o guardarla',save:'Guardar imagen',bad:'No se pudo crear la imagen',clear:n=>`¡Nivel ${n} alcanzado!`,ask:n=>`¿Lo logras en ${n}?`},
+ pt:{name:'Português',rank:"Ranking",wk:"Esta semana",al:"Geral",st:"Sequência",nick:"Apelido (até 12 caracteres)",join:"Participar",edit:"Alterar",note:"Não use seu nome verdadeiro. Depois de entrar, novos recordes são enviados automaticamente.",empty:"Ainda não há recordes. Seja o primeiro!",bad2:"Não foi possível carregar o ranking",first:"Resolva o nível 1 para participar",err:"Não foi possível enviar. Espere um pouco e tente de novo",del:"Remover meus recordes do ranking",gone:"Removido",best:'Seu recorde',ttl:'Sapo: menos saltos',lv:'Nível',cmb:n=>`Sequência de primeira ${n}`,now:'Agora',goal:'Meta',cnt:(n,m)=>`${n} / mínimo ${m}`,
+  undo:'Desfazer',reset:'Recomeçar',give:'Ver resposta',down:'Nível −1',ends:'Zera a sequência',hi:'Pule com os botões. Chegue à flor com o mínimo de saltos para subir de nível',think:'Pense com calma antes de pular',
+  div:(a,n)=>`${a} não é divisível por ${n}`,out:'Só dá para pular entre 0 e 999',none:'Você ainda não pulou',sure:'Ver a resposta faz você descer um nível',sure1:'Ver a resposta? Você está no nível 1, então não vai descer',no:'Continuar pensando',
+  up:n=>`Você subiu para o nível ${n}!`,one:'Mínimo de saltos, de primeira',ok:'Mínimo de saltos',near:'Chegou! Mas há um caminho mais curto',more:n=>`Dá para fazer com ${n} a menos`,gave:'Você viu a resposta e desceu um nível',gave1:'Tente a próxima por conta própria',ans:'O caminho mais curto',next:'Próximo desafio',retry:'Tentar de novo',
+  share:'Compartilhar imagem',tip:'Toque e segure a imagem para compartilhar, copiar ou salvar',save:'Salvar imagem',bad:'Não foi possível criar a imagem',clear:n=>`Cheguei ao nível ${n}!`,ask:n=>`Você consegue em ${n}?`},
+ fr:{name:'Français',rank:"Classement",wk:"Semaine",al:"Toujours",st:"Série",nick:"Pseudo (12 caractères max.)",join:"Participer",edit:"Modifier",note:"N’utilise pas ton vrai nom. Ensuite, tes nouveaux records s’ajoutent automatiquement.",empty:"Aucun record pour l’instant. Sois le premier !",bad2:"Impossible de charger le classement",first:"Résous le niveau 1 pour participer",err:"Envoi impossible. Patiente un peu et réessaie",del:"Retirer mes records du classement",gone:"Supprimé",best:'Ton record',ttl:'Grenouille : au plus court',lv:'Niveau',cmb:n=>`Série du premier coup ${n}`,now:'Actuel',goal:'But',cnt:(n,m)=>`${n} / minimum ${m}`,
+  undo:'Annuler',reset:'Rejouer',give:'Voir la solution',down:'Niveau −1',ends:'Fin de la série',hi:'Saute avec les boutons. Atteins la fleur en un minimum de sauts pour monter de niveau',think:'Prends ton temps avant de sauter',
+  div:(a,n)=>`${a} n’est pas divisible par ${n}`,out:'Tu peux seulement sauter entre 0 et 999',none:'Tu n’as pas encore sauté',sure:'Voir la solution fait perdre un niveau',sure1:'Voir la solution ? Tu es au niveau 1, tu ne descendras pas',no:'Continuer à chercher',
+  up:n=>`Tu passes au niveau ${n} !`,one:'Minimum de sauts du premier coup',ok:'Minimum de sauts',near:'Arrivé ! Mais il y a plus court',more:n=>`C’est possible en ${n} de moins`,gave:'Tu as vu la solution : un niveau de moins',gave1:'Essaie la prochaine sans aide',ans:'Le chemin le plus court',next:'Énigme suivante',retry:'Réessayer',
+  share:'Partager en image',tip:'Appuie longuement sur l’image pour la partager, la copier ou l’enregistrer',save:'Enregistrer l’image',bad:'Impossible de créer l’image',clear:n=>`Niveau ${n} atteint !`,ask:n=>`Tu y arrives en ${n} ?`},
+ de:{name:'Deutsch',rank:"Rangliste",wk:"Diese Woche",al:"Gesamt",st:"Serie",nick:"Spitzname (bis 12 Zeichen)",join:"Mitmachen",edit:"Ändern",note:"Bitte nicht den echten Namen verwenden. Danach werden neue Rekorde automatisch eingetragen.",empty:"Noch keine Rekorde. Sei die erste Person!",bad2:"Die Rangliste konnte nicht geladen werden",first:"Löse Level 1, um mitzumachen",err:"Senden fehlgeschlagen. Bitte warte kurz und versuche es erneut",del:"Meine Rekorde aus der Rangliste entfernen",gone:"Entfernt",best:'Dein Rekord',ttl:'Frosch: kürzester Weg',lv:'Level',cmb:n=>`Serie auf Anhieb ${n}`,now:'Jetzt',goal:'Ziel',cnt:(n,m)=>`${n} / Minimum ${m}`,
+  undo:'Zurück',reset:'Neu starten',give:'Lösung zeigen',down:'Level −1',ends:'Beendet Serie',hi:'Springe mit den Tasten. Erreiche die Blume mit möglichst wenigen Sprüngen und steige ein Level auf',think:'Überlege in Ruhe, bevor du springst',
+  div:(a,n)=>`${a} ist nicht durch ${n} teilbar`,out:'Du kannst nur zwischen 0 und 999 springen',none:'Du bist noch nicht gesprungen',sure:'Die Lösung kostet dich ein Level',sure1:'Lösung zeigen? Du bist in Level 1 und steigst nicht ab',no:'Selbst lösen',
+  up:n=>`Aufstieg in Level ${n}!`,one:'Kürzester Weg auf Anhieb',ok:'Kürzester Weg',near:'Geschafft! Aber es geht kürzer',more:n=>`Es geht mit ${n} weniger`,gave:'Lösung angesehen: ein Level zurück',gave1:'Versuche das nächste allein',ans:'Der kürzeste Weg',next:'Nächstes Rätsel',retry:'Noch einmal',
+  share:'Als Bild teilen',tip:'Halte das Bild gedrückt, um es zu teilen, zu kopieren oder zu speichern',save:'Bild speichern',bad:'Das Bild konnte nicht erstellt werden',clear:n=>`Level ${n} erreicht!`,ask:n=>`Schaffst du es in ${n}?`},
+ ko:{name:'한국어',rank:"랭킹",wk:"이번 주",al:"전체 기간",st:"연속 성공",nick:"닉네임 (12자까지)",join:"참가하기",edit:"변경하기",note:"본명은 쓰지 마세요. 참가하면 기록을 갱신할 때마다 자동으로 올라갑니다.",empty:"아직 기록이 없어요. 첫 번째가 되어 보세요!",bad2:"랭킹을 불러오지 못했어요",first:"레벨 1을 풀면 참가할 수 있어요",err:"전송하지 못했어요. 잠시 후 다시 시도해 주세요",del:"랭킹에서 내 기록 지우기",gone:"지웠어요",best:'내 최고 기록',ttl:'개구리 최단 점프',lv:'레벨',cmb:n=>`한 번에 성공 연속 ${n}`,now:'현재 수',goal:'목표',cnt:(n,m)=>`${n}번 / 최소 ${m}번`,
+  undo:'한 번 취소',reset:'다시 하기',give:'정답 보기',down:'레벨 −1',ends:'연속 기록 종료',hi:'계산 버튼으로 점프해 가장 적은 횟수로 꽃에 도착하면 레벨 업',think:'천천히 생각한 뒤 점프하세요',
+  div:(a,n)=>`${a} ÷ ${n}: 나누어떨어지지 않아요`,out:'0~999 밖으로는 점프할 수 없어요',none:'아직 점프하지 않았어요',sure:'정답을 보면 레벨이 내려가요',sure1:'정답을 볼까요? 레벨 1이라 내려가지 않아요',no:'직접 풀기',
+  up:n=>`레벨 ${n} 달성!`,one:'한 번에 최단 성공',ok:'최단 성공',near:'도착! 하지만 최단은 아니에요',more:n=>`${n}번 더 줄일 수 있어요`,gave:'정답을 봐서 레벨이 내려갔어요',gave1:'다음 문제는 직접 풀어 보세요',ans:'가장 짧은 길',next:'다음 문제',retry:'다시 도전',
+  share:'이미지로 공유',tip:'이미지를 길게 누르면 공유, 복사, 저장할 수 있어요',save:'이미지 저장',bad:'이미지를 만들지 못했어요',clear:n=>`레벨 ${n} 달성!`,ask:n=>`최소 ${n}번, 풀 수 있나요?`},
+ 'zh-Hans':{name:'简体中文',rank:"排行榜",wk:"本周",al:"总榜",st:"连续成功",nick:"昵称（最多12个字）",join:"参加",edit:"修改",note:"请不要使用真名。参加后，刷新纪录时会自动上榜。",empty:"还没有纪录，来当第一名吧！",bad2:"无法加载排行榜",first:"解开第1级即可参加",err:"发送失败，请稍后再试",del:"从排行榜删除我的纪录",gone:"已删除",best:'个人最佳',ttl:'青蛙最少几跳',lv:'等级',cmb:n=>`一次成功连续 ${n}`,now:'当前',goal:'目标',cnt:(n,m)=>`${n}步 / 最少${m}步`,
+  undo:'撤销一步',reset:'重新开始',give:'查看答案',down:'等级 −1',ends:'中断连续',hi:'用计算按钮跳跃，以最少步数到达花朵即可升级',think:'可以慢慢想好再跳',
+  div:(a,n)=>`${a} 不能被 ${n} 整除`,out:'只能在 0 到 999 之间跳跃',none:'还没有跳过',sure:'查看答案会降一级',sure1:'要查看答案吗？现在是 1 级，不会降级',no:'自己想',
+  up:n=>`升到 ${n} 级！`,one:'一次就是最少步数',ok:'最少步数',near:'到了！但不是最少步数',more:n=>`还可以少 ${n} 步`,gave:'看了答案，降一级',gave1:'下一题自己试试吧',ans:'最短走法',next:'下一题',retry:'再试一次',
+  share:'分享图片',tip:'长按图片即可分享、复制或保存',save:'保存图片',bad:'无法生成图片',clear:n=>`达到 ${n} 级！`,ask:n=>`最少${n}步，你能解开吗？`},
+ 'zh-Hant':{name:'繁體中文',rank:"排行榜",wk:"本週",al:"總榜",st:"連續成功",nick:"暱稱（最多12個字）",join:"參加",edit:"修改",note:"請不要使用真名。參加後，刷新紀錄時會自動上榜。",empty:"還沒有紀錄，來當第一名吧！",bad2:"無法載入排行榜",first:"解開第1級即可參加",err:"傳送失敗，請稍後再試",del:"從排行榜刪除我的紀錄",gone:"已刪除",best:'個人最佳',ttl:'青蛙最少幾跳',lv:'等級',cmb:n=>`一次成功連續 ${n}`,now:'目前',goal:'目標',cnt:(n,m)=>`${n}步 / 最少${m}步`,
+  undo:'復原一步',reset:'重新開始',give:'查看答案',down:'等級 −1',ends:'中斷連續',hi:'用計算按鈕跳躍，以最少步數到達花朵即可升級',think:'可以慢慢想好再跳',
+  div:(a,n)=>`${a} 不能被 ${n} 整除`,out:'只能在 0 到 999 之間跳躍',none:'還沒有跳過',sure:'查看答案會降一級',sure1:'要查看答案嗎？現在是 1 級，不會降級',no:'自己想',
+  up:n=>`升到 ${n} 級！`,one:'一次就是最少步數',ok:'最少步數',near:'到了！但不是最少步數',more:n=>`還可以少 ${n} 步`,gave:'看了答案，降一級',gave1:'下一題自己試試吧',ans:'最短走法',next:'下一題',retry:'再試一次',
+  share:'分享圖片',tip:'長按圖片即可分享、複製或儲存',save:'儲存圖片',bad:'無法產生圖片',clear:n=>`達到 ${n} 級！`,ask:n=>`最少${n}步，你能解開嗎？`}};
+// 端末の言語を優先順に見て、最初に対応しているものを使う。無ければ英語
+const detect=()=>{for(const l of navigator.languages?.length?navigator.languages:[navigator.language||'en']){const k=/^zh/i.test(l)?(/hant|tw|hk|mo/i.test(l)?'zh-Hant':'zh-Hans'):l.slice(0,2).toLowerCase();if(T[k])return k}return 'en'};
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)'),KEY='frog-hops-site-1';
+const newId=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+let S={v:2,pid:newId(),nick:'',run:null,bestRun:null,peak:null,sent:{},lang:detect(),pick:false,lv:1,skip:0,cmb:0,top:0,max:1,path:[],miss:false,end:''},P,armed=false;
+const t=()=>T[S.lang];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const Y=168;let scale=110;
+const X=v=>30+v/scale*300,at=(el,v)=>el.setAttribute('transform',`translate(${X(v)} ${Y})`);
+const show=p=>p.map((x,i)=>(i?`<i><small>${x.op[0]}${x.op[1]}</small>→</i>`:'')+`<span>${x.n}</span>`).join('');
+const step=(a,b)=>`<span class="lvl ${b<a?'dn':'upp'}">${t().lv} ${a} → ${b}</span>`;
+const last=()=>S.path.at(-1).n;
+function draw(){
+ const p=S.path.map(x=>x.n),cur=last();
+ scale=Math.max(P.g*1.12,...p.map(v=>v*1.05),40);
+ $('arcs').innerHTML=p.slice(1).map((v,i)=>{const a=X(p[i]),b=X(v),h=Math.min(100,24+Math.abs(b-a)*.6);return `<path d="M${a} ${Y-6}Q${(a+b)/2} ${Y-6-h} ${b} ${Y-6}"/>`}).join('');
+ $('pads').innerHTML=[...new Set(p)].map(v=>`<ellipse cx="${X(v)}" cy="${Y+4}" rx="15" ry="5" fill="#4c9a3c"/><ellipse cx="${X(v)}" cy="${Y+3}" rx="13" ry="3.6" fill="#8fd14f"/>`).join('');
+ at($('flower'),P.g);$('gt').textContent=P.g;at($('frog'),cur);
+ $('scene').setAttribute('aria-label',`${t().now} ${cur}, ${t().goal} ${P.g}`);
+ $('cur').textContent=cur;$('goal').textContent=P.g;$('cnt').textContent=t().cnt(p.length-1,P.best);
+ const n=party?S.lv:S.end==='up'?S.lv+1:S.end==='gave'?Math.max(1,S.lv-1):S.lv;$('lv').textContent=`${t().lv} ${n}`;$('lv').className=n<S.lv?'dn':n>S.lv?'upp':'';$('cmb').textContent=t().cmb(S.cmb);
+ S.max=Math.max(S.max||1,S.lv,n);$('rank').textContent=t().rank;$('best').textContent=`${t().best}: ${t().lv} ${S.max} · ${t().cmb(S.top)}`;
+ // ごほうび：レベル5で花、10で王冠。レベルが下がっても取り上げない
+ $('hat').innerHTML=S.max>=10?'<path d="M-10-26L-12-39L-5.5-33L0-42L5.5-33L12-39L10-26Z" fill="#ffd34e" stroke="#b97f0c"/><circle cy="-30" r="2" fill="#ff6f9f"/>':S.max>=5?'<g transform="translate(10 -28)" fill="#ff86af" stroke="#d94579" stroke-width=".6"><circle cy="-4" r="3.4"/><circle cx="4" cy="-1" r="3.4"/><circle cx="2.500" cy="3.500" r="3.4"/><circle cx="-2.500" cy="3.500" r="3.4"/><circle cx="-4" cy="-1" r="3.4"/><circle r="2.500" fill="#ffd34e" stroke="none"/></g>':'';
+ $('trail').innerHTML=p.length>1?show(S.path):'';
+}
+function hop(a,b){
+ if(still.matches||a===b)return;
+ const d=X(a)-X(b),h=Math.min(94,22+Math.abs(d)*.55);
+ $('face').animate([0,.25,.5,.75,1].map(k=>({transform:`translate(${d*(1-k)}px,${-4*h*k*(1-k)}px)`})),{duration:380,easing:'ease-in-out'});
+}
+const say=x=>{$('msg').textContent=x};
+function view(){
+ const L=t();document.documentElement.lang=S.lang;
+ $('ttl').textContent=L.ttl;document.title=L.ttl;$('lang').value=S.lang;$('l1').textContent=L.now;$('l2').textContent=L.goal;
+ $('undo').innerHTML=`${L.undo}<small>${L.ends}</small>`;$('reset').innerHTML=`${L.reset}<small>${L.ends}</small>`;$('give').innerHTML=L.give+(S.lv>1?`<small>${L.down}</small>`:'');
+ $('ops').innerHTML=P.ops.map((o,i)=>`<button id="op${i}">${o[0]}${o[1]}</button>`).join('');
+ P.ops.forEach((o,i)=>$('op'+i).onclick=()=>press(o));
+ draw();say(S.lv===1?L.hi:L.think);
+ for(const i of['ops','msg','sub','trail'])$(i).hidden=!!S.end;
+ $('ask').hidden=!armed;if(armed)$('sub').hidden=true;
+ $('q').innerHTML=S.lv>1?L.sure+step(S.lv,S.lv-1):L.sure1;$('no').textContent=L.no;$('yes').textContent=L.give;
+ $('done').hidden=!S.end;
+ if(S.end){
+  const near=S.end==='near',gave=S.end==='gave';
+  $('pt').textContent=near?L.near:gave?L.ans:L.up(S.lv+1);
+  $('why').innerHTML=near?L.more(S.path.length-1-P.best):gave?(S.lv>1?step(S.lv,S.lv-1)+L.gave:L.gave1):S.miss?L.ok:`${L.one} · ${L.cmb(S.cmb)}`;
+  $('ex').innerHTML=show(gave?P.way:S.path);
+  $('next').textContent=near?L.retry:L.next;$('share').textContent=L.share;$('rank2').textContent=L.rank;$('rank2').hidden=S.end!=='up';$('share').hidden=S.end!=='up';$('keep').textContent=L.save;$('pic').hidden=true;shot=S.end==='up'?paint().catch(()=>null):null;
+ }
+ save();
+}
+function open(){clearTimeout(timer);party=false;P=make(S.lv,S.skip,seedOf(S.pid));S.path=[{n:P.s}];S.miss=false;S.end='';view()}
+function finish(e){
+ S.end=e;party=e==='up'&&!still.matches;view();$('done').classList.toggle('party',party);
+ const see=()=>$('done').scrollIntoView({block:'nearest',behavior:still.matches?'auto':'smooth'});
+ $('pt').focus({preventScroll:true});clearTimeout(timer);
+ // 祝う間はレベル表示が見えるよう、画面を動かすのは終わってから
+ const joy=()=>{cheer();timer=setTimeout(see,1500)};
+ if(e==='up'&&(S.lv+1)%5===0)timer=setTimeout(()=>{party=false;draw();fest(S.lv+1,still.matches?see:joy)},still.matches?0:420);
+ else if(party)timer=setTimeout(joy,420);
+ else{see();if(e==='gave'&&S.lv>1&&!still.matches)$('lv').animate([0,-7,7,-5,5,0].map(x=>({transform:`translateX(${x}px)`})),{duration:450})}
+}
+function close(){armed=false;$('ask').hidden=true;$('sub').hidden=false}
+let shot=null,party=false,timer=0;
+let after=null;
+// 5の倍数のレベルだけの全画面のお祝い。約3秒で閉じ、触ればすぐ閉じる
+function fest(n,then){
+ $('fl').textContent=t().lv;$('fn').textContent=n;$('cheer').textContent=t().clear(n);
+ $('rain').innerHTML=still.matches?'':Array.from({length:60},(_,i)=>`<i class="gold" style="left:${Math.random()*100}%;background:${['#ffd34e','#fff1b8','#ff86af','#fff'][i%4]};animation-duration:${1.8+Math.random()*1.6}s;animation-delay:${Math.random()*1.4}s"></i>`).join('');
+ $('fest').hidden=false;$('fest').focus({preventScroll:true});after=then;clearTimeout(timer);timer=setTimeout(shut,3400);
+}
+function shut(){if($('fest').hidden)return;clearTimeout(timer);$('fest').hidden=true;$('pt').focus({preventScroll:true});after?.()}
+// かえるが着地してから、レベル表示が弾けて上がり、蓮の花びらが舞う。5の倍数は盛大に
+function cheer(){
+ party=false;draw();
+ const big=(S.lv+1)%5===0,lv=$('lv'),pond=$('pond'),o=pond.getBoundingClientRect();
+ lv.animate([{transform:'scale(1)'},{transform:'scale(.8) rotate(-4deg)',offset:.12},{transform:`scale(${big?1.9:1.6}) rotate(5deg)`,offset:.38},{transform:'scale(1.45) rotate(-3deg)',offset:.6},{transform:'scale(1.1)',offset:.85},{transform:'none'}],{duration:big?1300:1000,easing:'ease-out'});
+ const b=lv.getBoundingClientRect(),ring=document.createElement('div');ring.className='ring';
+ Object.assign(ring.style,{left:b.left-o.left+'px',top:b.top-o.top+'px',width:b.width+'px',height:b.height+'px'});pond.append(ring);
+ ring.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(2.4,3.2)'}],{duration:800,easing:'ease-out',fill:'both'}).onfinish=()=>ring.remove();
+ const burst=(el,n,up)=>{const q=el.getBoundingClientRect(),x=q.left-o.left+q.width/2,y=q.top-o.top+q.height/2;
+  for(let i=0;i<n;i++){const d=document.createElement('i');d.className='pt';d.style.left=x+'px';d.style.top=y+'px';d.style.background=['#ff6f9f','#ffc2d6','#ffd34e','#fff','#8fd14f'][i%5];pond.append(d);
+   const a=Math.PI*2*i/n+Math.random()*.4,v=60+Math.random()*90,dx=Math.cos(a)*v*1.3,dy=Math.sin(a)*v-up,t=Math.random()*720-360;
+   d.animate([{transform:'translate(0,0) scale(.2)',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${t/2}deg) scale(1.1)`,opacity:1,offset:.35,easing:'ease-in'},{transform:`translate(${dx*1.25}px,${dy+170}px) rotate(${t}deg) scale(.8)`,opacity:0}],{duration:1300+Math.random()*700,easing:'ease-out',fill:'both'}).onfinish=()=>d.remove()}};
+ burst(lv,big?26:14,0);burst($('flower'),big?34:18,50);
+ $('face').animate([0,-34,0,-22,0].map(y=>({transform:`translateY(${y}px)`})),{duration:900,easing:'ease-in-out'});
+}
+// 同じレベルの人の楽しみを奪わないよう、画像には問題だけを載せ、答えは載せない
+async function paint(){
+ const L=t(),lv=S.lv+1,n=S.cmb,q=P,sc=$('scene').cloneNode(true);
+ sc.setAttribute('xmlns','http://www.w3.org/2000/svg');sc.setAttribute('width',1080);sc.setAttribute('height',708);
+ sc.querySelector('#arcs').innerHTML='';sc.querySelector('#pads').innerHTML='';at(sc.querySelector('#frog'),q.s);
+ sc.querySelectorAll('text').forEach(e=>{e.setAttribute('text-anchor','middle');e.setAttribute('font-family','sans-serif');e.setAttribute('font-weight','800')});
+ const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(sc));
+ await Promise.all([im.decode(),document.fonts.ready]);
+ const c=document.createElement('canvas'),x=c.getContext('2d');c.width=c.height=1080;
+ const fam=getComputedStyle(document.body).fontFamily,txt=(s,px,py,size,col,al='center')=>{x.font=`800 ${size}px ${fam}`;x.fillStyle=col;x.textAlign=al;x.textBaseline='middle';x.fillText(s,px,py)};
+ const box=(px,py,w,h,rad,col)=>{x.fillStyle=col;x.beginPath();x.roundRect(px,py,w,h,rad);x.fill()};
+ x.fillStyle='#0b5563';x.fillRect(0,0,1080,1080);x.drawImage(im,0,0,1080,708);
+ txt(L.ttl,54,72,48,'#06343d','left');
+ x.font=`800 66px ${fam}`;const w=x.measureText(L.clear(lv)).width+72;box(54,122,w,108,54,'#2c7a1f');txt(L.clear(lv),54+w/2,178,66,'#fff');
+ if(n>1)txt(L.cmb(n),62,272,40,'#06343d','left');
+ txt(`${q.s}  →  ${q.g}`,540,762,104,'#fff');
+ q.ops.forEach((o,i)=>{box(90+i*310,836,280,112,34,'#8fd14f');txt(o[0]+o[1],230+i*310,894,64,'#123a08')});
+ txt(L.ask(q.best),540,988,48,'#ffd34e');txt('smartandsmooth.com/kaeru',540,1046,34,'#c4eef0');
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/png'));
+}
+function slip(){S.miss=true;S.cmb=0;S.run=null}
+function press(o){
+ if(S.end)return;close();
+ const a=last(),r=calc(a,o);
+ if(r===null)return say(o[0]==='÷'?t().div(a,o[1]):t().out);
+ S.path.push({n:r,op:o});
+ if(r===P.g){
+  if(S.path.length-1===P.best){const m=S.path.slice(1).map(x=>P.ops.findIndex(o=>o[0]===x.op[0]&&o[1]===x.op[1])).join('');
+   if(!S.miss){
+    S.cmb++;S.top=Math.max(S.top,S.cmb);
+    S.run??={lv:S.lv,skip:S.skip,m:[]};S.run.m.push(m);
+    if(S.run.m.length>(S.bestRun?.m.length||0))S.bestRun=structuredClone(S.run);
+   }
+   if(S.lv>(S.peak?.lv||0))S.peak={lv:S.lv,skip:S.skip,m};
+   window.gtag?.('event','kaeru_level_up',{level:S.lv+1,streak:S.cmb});
+   finish('up');report()}
+  else{slip();finish('near')}
+ }else{draw();say('');save()}
+ hop(a,r);
+}
+function restart(){const a=last();S.path=[{n:P.s}];S.end='';view();hop(a,P.s)}
+$('fest').onclick=shut;
+$('undo').onclick=()=>{if(S.path.length<2)return say(t().none);const a=S.path.pop().n;slip();draw();say('');hop(a,last());save()};
+$('reset').onclick=()=>{if(S.path.length<2)return say(t().none);slip();restart()};
+$('give').onclick=()=>{armed=true;$('sub').hidden=true;$('ask').hidden=false;$('q').focus({preventScroll:true});$('ask').scrollIntoView({block:'nearest'})};
+$('no').onclick=()=>{close();$('give').focus({preventScroll:true})};
+$('yes').onclick=()=>{armed=false;slip();finish('gave')};
+$('next').onclick=()=>{
+ if(S.end==='near')restart();
+ else{if(S.end==='up')S.lv++;else{S.lv=Math.max(1,S.lv-1);S.skip++}open()}
+ scrollTo(0,0)};
+$('lang').innerHTML=Object.entries(T).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+$('lang').onchange=e=>{S.lang=e.target.value;S.pick=true;view()};
+$('share').onclick=async()=>{
+ const blob=await shot;
+ if(!blob)return $('why').textContent=t().bad;
+ const file=new File([blob],`frog-level-${S.lv+1}.png`,{type:'image/png'});
+ // 自社サイトやアプリでは共有メニューが直接開く。使えない場所では画像を表示する
+ if(navigator.canShare?.({files:[file]}))try{await navigator.share({files:[file],text:`${t().ask(P.best)} https://smartandsmooth.com/kaeru/`});return}catch(e){if(e.name==='AbortError')return}
+ const rd=new FileReader();
+ rd.onload=()=>{$('shot').src=rd.result;$('shot').alt=t().clear(S.lv+1);$('tip').textContent=t().tip;$('pic').hidden=false;$('shot').decode().catch(()=>{}).then(()=>$('pic').scrollIntoView({block:'end',behavior:still.matches?'auto':'smooth'}))};
+ rd.readAsDataURL(blob);
+};
+$('keep').hidden=false;
+$('keep').onclick=async()=>{const b=await shot;if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`frog-level-${S.lv+1}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+
+// ---- ランキング ----
+const API=location.hostname==='smartandsmooth.com'?'https://frog-hops.vercel.app/api':'/api';
+let tab='week',myTag='',asked=0;
+const post=async b=>{const r=await fetch(API+'/score',{method:'POST',body:JSON.stringify({pid:S.pid,...b})});if(!r.ok)throw Error(r.status);const d=await r.json();myTag=d.tag;return d};
+// 参加している人の記録が伸びたときだけ、解いた手順を送る（サーバーで検算する）
+async function report(run=S.run){
+ if(!S.nick||!S.peak)return;
+ const w=week(),n=run?.m.length||0,x=S.sent;
+ if(n<=(x.w===w?x.wn:0)&&S.peak.lv<(x.lv||1))return;
+ try{const d=await post({nick:S.nick,run,peak:S.peak});S.sent={w,wn:d.week,lv:d.level};save()}catch{}
+}
+async function load(fresh){
+ const L=t(),my=++asked,li=(...c)=>{const e=document.createElement('li');for(const x of c){const s=document.createElement('span');s.textContent=x;e.append(s)}return e},note=x=>{const e=document.createElement('li');e.className='say';e.textContent=x;$('list').replaceChildren(e)};
+ for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.b===tab);
+ note('…');
+ try{
+  if(!myTag)myTag=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(S.pid)))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);
+  const r=await fetch(`${API}/top?board=${tab}${fresh?'&t='+Date.now():''}`);if(!r.ok)throw 0;
+  const {rows}=await r.json();if(my!==asked)return;
+  if(!rows.length)return note(L.empty);
+  $('list').replaceChildren(...rows.map((x,i)=>{const p=rows.findIndex(y=>y.n===x.n)+1,e=li(p,x.nick,x.n);if(x.tag===myTag)e.className='me';return e}));
+ }catch{if(my===asked)note(L.bad2)}
+}
+function form(){const L=t();$('bt').textContent=L.rank;$('nl').textContent=L.nick;$('nick').value=S.nick;$('send').textContent=S.nick?L.edit:L.join;$('note').textContent=L.note;$('err').textContent='';$('gone').textContent=L.del;$('gone').hidden=!S.nick;
+ const [a,b,c]=$('tabs').children;for(const [e,x,y] of [[a,L.wk,L.st],[b,L.al,L.st],[c,L.lv,L.al]]){const s=document.createElement('small');s.textContent=y;e.replaceChildren(x,s)}}
+$('rank').onclick=$('rank2').onclick=()=>{form();$('board').showModal();load()};
+$('shut').onclick=()=>$('board').close();
+$('board').onclick=e=>{if(e.target===$('board'))$('board').close()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.b;load()}};
+$('nick').oninput=()=>{$('err').textContent=''};
+$('join').onsubmit=async e=>{
+ e.preventDefault();const L=t(),v=$('nick').value.trim();
+ if(!v){$('err').textContent=L.nick;return $('nick').focus()}
+ if(!S.peak){$('err').textContent=L.first;return}
+ $('send').disabled=true;
+ try{const d=await post({nick:v,run:S.bestRun,peak:S.peak});S.nick=v;S.sent={w:week(),wn:d.week,lv:d.level};save();form();load(true)}catch{$('err').textContent=L.err}
+ $('send').disabled=false;
+};
+$('gone').onclick=async()=>{try{await post({del:true});S.nick='';S.sent={};save();form();$('err').textContent=t().gone;load(true)}catch{$('err').textContent=t().err}};
+{
+ let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(d?.v===2&&d.lv>0&&T[d.lang]&&d.path?.length&&/^[0-9a-f]{32}$/.test(d.pid)){S=d;if(!S.pick)S.lang=detect();P=make(S.lv,S.skip,seedOf(S.pid));if(S.path[0].n===P.s)view();else open()}
+ else open();
+}
+</script>
+</body>
+</html>
