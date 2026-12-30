@@ -41,14 +41,17 @@ export function make(lv, skip, seed) {
     return ((x ^ x >>> 14) >>> 0) / 4294967296;
   };
   const int = (l, h) => l + Math.floor(rnd() * (h - l + 1));
-  const want = Math.min(8, 2 + Math.floor((lv - 1) / 4)), cap = Math.min(300, 40 + lv * 8);
+  // レベル26からは計算ボタンが4つ。選択肢が増えるぶん手数はいったん減らし、また伸ばす。50からは足す・引く数も大きくなる
+  const four = lv > 25, big = lv >= 50 ? 15 : 9;
+  const want = four ? Math.min(8, 6 + Math.floor((lv - 26) / 8)) : Math.min(8, 2 + Math.floor((lv - 1) / 4)), cap = Math.min(300, 40 + lv * 8);
   for (let k = 0; ; k++) {
     const d = Math.max(2, want - Math.floor(k / 400));
-    const ops = [['+', int(2, 9)], ['−', int(2, 9)], [lv > 4 && rnd() < .35 ? '÷' : '×', int(2, 3)]];
+    const ops = [['+', int(2, big)], ['−', int(2, big)], [lv > 4 && rnd() < .35 ? '÷' : '×', int(2, 3)]];
+    if (four) ops.push([ops[2][0] === '×' ? '÷' : '×', int(2, 3)]);
     const s = int(2, 12), m = reach(s, ops);
     const c = [...m].filter(([g, e]) => e.d === d && g >= 12 && g <= cap && g !== s
       && (d < 4 || !naive(s, g, ops, d))
-      && (d < 3 || new Set(way(m, g).slice(1).map(x => x.op[0])).size > 1));
+      && (d < 3 || new Set(way(m, g).slice(1).map(x => x.op[0])).size > (four ? 2 : 1)));
     if (c.length) {
       const g = c[int(0, c.length - 1)][0];
       return { s, g, ops, best: d, way: way(m, g) };
@@ -57,11 +60,11 @@ export function make(lv, skip, seed) {
 }
 // moves は押したボタンの番号（例 "2201"）。最短で目標に着いていれば true
 export function solved(lv, skip, seed, moves) {
-  if (typeof moves !== 'string' || !/^[012]{2,8}$/.test(moves)) return false;
+  if (typeof moves !== 'string' || !/^[0-3]{2,8}$/.test(moves)) return false;
   const q = make(lv, skip, seed);
   if (moves.length !== q.best) return false;
   let v = q.s;
-  for (const c of moves) { v = calc(v, q.ops[+c]); if (v === null) return false; }
+  for (const c of moves) { v = q.ops[+c] ? calc(v, q.ops[+c]) : null; if (v === null) return false; }
   return v === q.g;
 }
 // 今週の月曜日（UTC）
