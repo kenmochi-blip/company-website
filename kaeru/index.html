@@ -107,7 +107,7 @@ h1{font-size:20px;line-height:1.2;margin:0;font-weight:800}
 <div id="sub"><button id="undo"></button><button id="reset"></button><button id="give"></button></div>
 <div id="ask" hidden><p id="q" tabindex="-1"></p><button id="no"></button><button id="yes"></button></div>
 <div id="trail" class="way"></div>
-<div id="done" hidden><div id="pt" tabindex="-1"></div><p id="why"></p><div id="ex" class="way"></div><button id="next"></button><button id="share" class="b"></button><button id="rank2" class="b"></button><div id="pic" hidden><img id="shot" alt=""><p id="tip" tabindex="-1"></p><button id="keep" class="b" hidden></button></div></div>
+<div id="done" hidden><div id="pt" tabindex="-1"></div><p id="why"></p><div id="ex" class="way"></div><button id="next"></button><button id="share" class="b"></button><div id="pic" hidden><img id="shot" alt=""><p id="tip" tabindex="-1"></p><button id="keep" class="b" hidden></button></div></div>
 <p id="best"></p><button id="rank"></button>
 </section>
 <style>
@@ -249,7 +249,7 @@ function view(){
   $('pt').textContent=near?L.near:gave?L.ans:L.up(S.lv+1);
   $('why').innerHTML=near?L.more(S.path.length-1-P.best):gave?(S.lv>1?step(S.lv,S.lv-1)+L.gave:L.gave1):S.miss?L.ok:`${L.one} · ${L.cmb(S.cmb)}`;
   $('ex').innerHTML=show(gave?P.way:S.path);
-  $('next').textContent=near?L.retry:L.next;$('share').textContent=L.share;$('rank2').textContent=L.rank;$('rank2').hidden=S.end!=='up';$('share').hidden=S.end!=='up';$('keep').textContent=L.save;$('pic').hidden=true;shot=S.end==='up'?paint().catch(()=>null):null;
+  $('next').textContent=near?L.retry:L.next;$('share').textContent=L.share;$('share').hidden=S.end!=='up';$('keep').textContent=L.save;$('pic').hidden=true;shot=S.end==='up'?paint().catch(()=>null):null;
  }
  save();
 }
@@ -380,7 +380,7 @@ async function load(fresh){
 }
 function form(){const L=t();$('bt').textContent=L.rank;$('nl').textContent=L.nick;$('nick').value=S.nick;$('send').textContent=S.nick?L.edit:L.join;$('note').textContent=L.note;$('err').textContent='';$('gone').textContent=L.del;$('gone').hidden=!S.nick;
  const [a,b,c]=$('tabs').children;for(const [e,x,y] of [[a,L.wk,L.st],[b,L.al,L.st],[c,L.lv,L.al]]){const s=document.createElement('small');s.textContent=y;e.replaceChildren(x,s)}}
-$('rank').onclick=$('rank2').onclick=()=>{form();$('board').showModal();load()};
+$('rank').onclick=()=>{form();$('board').showModal();load()};
 $('shut').onclick=()=>$('board').close();
 $('board').onclick=e=>{if(e.target===$('board'))$('board').close()};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.b;load()}};
