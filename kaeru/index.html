@@ -66,7 +66,7 @@ h1{font-size:20px;line-height:1.2;margin:0;font-weight:800}
 <g id="arcs" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round"></g>
 <g id="pads"></g>
 <g id="flower"><ellipse cy="4" rx="19" ry="6" fill="#4c9a3c"/><g stroke="#d94579" stroke-width=".8"><path d="M0 1Q-22-2-19-14Q-8-12 0 1Z" fill="#ff9fc0"/><path d="M0 1Q22-2 19-14Q8-12 0 1Z" fill="#ff9fc0"/><path d="M0 1Q-14-10-9-21Q1-15 0 1Z" fill="#ff86af"/><path d="M0 1Q14-10 9-21Q-1-15 0 1Z" fill="#ff86af"/><path d="M0 1Q-8-14 0-26Q8-14 0 1Z" fill="#ff6f9f"/></g><rect x="-20" y="14" width="40" height="22" rx="11" fill="#ff6f9f"/><text id="gt" y="30" font-size="15" fill="#3d0619"></text></g>
-<g id="frog"><g id="face"><path d="M-15 2Q-23-3-17-10Q-10-9-9 0Z" fill="#4c9a3c"/><path d="M15 2Q23-3 17-10Q10-9 9 0Z" fill="#4c9a3c"/><ellipse cy="-9" rx="15" ry="12" fill="#7cc642"/><ellipse cy="-5" rx="10" ry="7" fill="#dff3b4"/><circle cx="-8" cy="-21" r="6.5" fill="#7cc642"/><circle cx="8" cy="-21" r="6.5" fill="#7cc642"/><circle cx="-8" cy="-21.500" r="4.200" fill="#fff"/><circle cx="8" cy="-21.500" r="4.200" fill="#fff"/><circle cx="-7" cy="-21" r="2.300" fill="#06343d"/><circle cx="9" cy="-21" r="2.300" fill="#06343d"/><path d="M-7-11Q0-6 7-11" fill="none" stroke="#2f6b22" stroke-width="1.800" stroke-linecap="round"/><circle cx="-11" cy="-11" r="2" fill="#ff9fc0"/><circle cx="11" cy="-11" r="2" fill="#ff9fc0"/><g id="hat"></g></g></g>
+<g id="frog"><g id="face"><g id="cape"></g><path d="M-15 2Q-23-3-17-10Q-10-9-9 0Z" fill="#4c9a3c"/><path d="M15 2Q23-3 17-10Q10-9 9 0Z" fill="#4c9a3c"/><ellipse cy="-9" rx="15" ry="12" fill="#7cc642"/><ellipse cy="-5" rx="10" ry="7" fill="#dff3b4"/><circle cx="-8" cy="-21" r="6.5" fill="#7cc642"/><circle cx="8" cy="-21" r="6.5" fill="#7cc642"/><circle cx="-8" cy="-21.500" r="4.200" fill="#fff"/><circle cx="8" cy="-21.500" r="4.200" fill="#fff"/><circle cx="-7" cy="-21" r="2.300" fill="#06343d"/><circle cx="9" cy="-21" r="2.300" fill="#06343d"/><path d="M-7-11Q0-6 7-11" fill="none" stroke="#2f6b22" stroke-width="1.800" stroke-linecap="round"/><circle cx="-11" cy="-11" r="2" fill="#ff9fc0"/><circle cx="11" cy="-11" r="2" fill="#ff9fc0"/><g id="hat"></g></g></g>
 </svg><div id="bar"><b id="lv"></b><b id="cmb"></b></div></div>
 <style>
 #play{flex:1;padding:14px 16px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
@@ -211,6 +211,22 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const Y=168;let scale=110;
 const X=v=>30+v/scale*300,at=(el,v)=>el.setAttribute('transform',`translate(${X(v)} ${Y})`);
 const show=p=>p.map((x,i)=>(i?`<i><small>${x.op[0]}${x.op[1]}</small>→</i>`:'')+`<span>${x.n}</span>`).join('');
+// ごほうび：最高レベルに応じて飾りが育つ。レベルが下がっても取り上げない
+const skin=[...document.querySelectorAll('#face [fill="#7cc642"]')],legs=[...document.querySelectorAll('#face [fill="#4c9a3c"]')];
+function dress(n){
+ const crown=(c,edge,gem,up=0)=>`<path d="M-10-26L-${12+up/2}-${39+up}L-5.5-33L0-${42+up}L5.5-33L${12+up/2}-${39+up}L10-26Z" fill="${c}" stroke="${edge}" stroke-width="1.2" stroke-linejoin="round"/>`+gem;
+ const dot=(x,y,c,q=1.8)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${c}"/>`,star=(x,y,k)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0-5L1.2-1.2L5 0L1.2 1.2L0 5L-1.2 1.2L-5 0L-1.2-1.2Z" fill="#fff"/>`;
+ const gems=dot(0,-30,'#e0355f',2.2)+dot(-6,-29.5,'#2f8fe0')+dot(6,-29.5,'#2f8fe0');
+ $('hat').innerHTML=n>=100?crown('#fff','#c99a1a',gems+dot(0,-47,'#e0355f',2.4)+dot(-14,-44,'#2f8fe0',2)+dot(14,-44,'#2f8fe0',2)+star(-20,-34,1.1)+star(21,-28,.9)+star(9,-52,.8),4)
+  :n>=50?crown('#a9ecff','#2b8fb3',gems+star(-17,-38,1)+star(17,-33,.8)+star(6,-47,.7),3)
+  :n>=30?crown('#ffd34e','#b97f0c',gems+dot(0,-44,'#e0355f',2)+dot(-12.5,-41,'#e0355f',1.6)+dot(12.5,-41,'#e0355f',1.6),2)
+  :n>=20?crown('#ffd34e','#b97f0c',dot(0,-30,'#e0355f',2.2))
+  :n>=10?crown('#e3eaee','#7d8f98','')
+  :n>=5?'<g transform="translate(0 -32)" fill="#ff86af" stroke="#d94579" stroke-width=".6"><circle cy="-4" r="3.4"/><circle cx="4" cy="-1" r="3.4"/><circle cx="2.5" cy="3.5" r="3.4"/><circle cx="-2.5" cy="3.5" r="3.4"/><circle cx="-4" cy="-1" r="3.4"/><circle r="2.5" fill="#ffd34e" stroke="none"/></g>':'';
+ $('cape').innerHTML=n>=30?`<path d="M-12-15Q-24-8-25 4L25 4Q24-8 12-15Z" fill="${n>=100?'#6a3fc0':'#d9304f'}"/><path d="M-25 4L25 4L24 0L-24 0Z" fill="#fff"/>`:'';
+ for(const e of skin)e.setAttribute('fill',n>=100?'#ffcf3f':'#7cc642');
+ for(const e of legs)e.setAttribute('fill',n>=100?'#e0a51c':'#4c9a3c');
+}
 const step=(a,b)=>`<span class="lvl ${b<a?'dn':'upp'}">${t().lv} ${a} → ${b}</span>`;
 const last=()=>S.path.at(-1).n;
 function draw(){
@@ -223,8 +239,7 @@ function draw(){
  $('cur').textContent=cur;$('goal').textContent=P.g;$('cnt').textContent=t().cnt(p.length-1,P.best);
  const n=party?S.lv:S.end==='up'?S.lv+1:S.end==='gave'?Math.max(1,S.lv-1):S.lv;$('lv').textContent=`${t().lv} ${n}`;$('lv').className=n<S.lv?'dn':n>S.lv?'upp':'';$('cmb').textContent=t().cmb(S.cmb);
  S.max=Math.max(S.max||1,S.lv,n);$('rank').textContent=t().rank;$('best').textContent=`${t().best}: ${t().lv} ${S.max} · ${t().cmb(S.top)}`;
- // ごほうび：レベル5で花、10で王冠。レベルが下がっても取り上げない
- $('hat').innerHTML=S.max>=10?'<path d="M-10-26L-12-39L-5.5-33L0-42L5.5-33L12-39L10-26Z" fill="#ffd34e" stroke="#b97f0c"/><circle cy="-30" r="2" fill="#ff6f9f"/>':S.max>=5?'<g transform="translate(10 -28)" fill="#ff86af" stroke="#d94579" stroke-width=".6"><circle cy="-4" r="3.4"/><circle cx="4" cy="-1" r="3.4"/><circle cx="2.500" cy="3.500" r="3.4"/><circle cx="-2.500" cy="3.500" r="3.4"/><circle cx="-4" cy="-1" r="3.4"/><circle r="2.500" fill="#ffd34e" stroke="none"/></g>':'';
+ dress(S.max);
  $('trail').innerHTML=p.length>1?show(S.path):'';
 }
 function hop(a,b){
