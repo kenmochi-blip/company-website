@@ -390,23 +390,42 @@ async function report(run=S.run){
  const w=week(),n=run?.m.length||0,x=S.sent;
  if(n<=(x.w===w?x.wn:0)&&S.peak.lv<(x.lv||1))return;
  const me=S;busy=post({nick:S.nick,run,peak:S.peak});
- try{const d=await busy;if(me!==S)return;S.sent={w,wn:d.week,lv:d.level};save()}catch{}
+ try{const d=await busy;if(me!==S)return;S.sent={w,wn:d.week,lv:d.level};save();pull(true)}catch{}
 }
-async function load(fresh){
- const L=t(),my=++asked,li=(...c)=>{const e=document.createElement('li');for(const x of c){const s=document.createElement('span');s.textContent=x;e.append(s)}return e},note=x=>{const e=document.createElement('li');e.className='say';e.textContent=x;$('list').replaceChildren(e)};
+// 順位表は3つまとめて先に読んでおき、開いた瞬間に出す。開いたあと裏で最新にする
+const RK='frog-hops-ranks';
+let ranks=null,got=0;
+try{const r=JSON.parse(localStorage.getItem(RK));if(r?.w===week())ranks=r}catch{}
+const setTag=async()=>{const id=S.pid,h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id)))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);if(id===S.pid)myTag=h};
+async function pull(now){
+ const my=++asked,r=await fetch(`${API}/top${now?'?t='+Date.now():''}`);if(!r.ok)throw Error(r.status);
+ const d=await r.json();if(my<got)return;got=my;ranks=d;
+ try{localStorage.setItem(RK,JSON.stringify(d))}catch{}
+ if($('board').open)paintRanks();
+}
+// 自分の行は、サーバーの返事を待たずに手元の記録で出す
+function mine(){
+ if(!S.nick)return 0;const w=week();
+ return tab==='level'?(S.peak?.lv||0)+1:tab==='all'?S.bestRun?.m.length||0:Math.max(S.sent.w===w?S.sent.wn||0:0,S.sent.w===w?S.run?.m.length||0:0);
+}
+function paintRanks(msg){
+ const L=t(),say=x=>{const e=document.createElement('li');e.className='say';e.textContent=x;$('list').replaceChildren(e)};
  for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.b===tab);
- note('…');
- try{
-  if(!myTag)myTag=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(S.pid)))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);
-  const r=await fetch(`${API}/top?board=${tab}${fresh?'&t='+Date.now():''}`);if(!r.ok)throw 0;
-  const {rows}=await r.json();if(my!==asked)return;
-  if(!rows.length)return note(L.empty);
-  $('list').replaceChildren(...rows.map((x,i)=>{const p=rows.findIndex(y=>y.n===x.n)+1,e=li(p,x.nick,x.n);if(x.tag===myTag)e.className='me';return e}));
- }catch{if(my===asked)note(L.bad2)}
+ if(!ranks)return say(msg||'…');
+ let rows=ranks[tab];const old=rows.find(x=>x.tag===myTag),n=Math.max(mine(),S.nick&&old?old.n:0);
+ if(n&&(!old||n>old.n||old.nick!==S.nick)){rows=rows.filter(x=>x!==old);const k=rows.findIndex(x=>x.n<n);rows.splice(k<0?rows.length:k,0,{n,nick:S.nick,tag:myTag});rows=rows.slice(0,50)}
+ if(!S.nick&&old)rows=rows.filter(x=>x!==old);
+ if(!rows.length)return say(L.empty);
+ $('list').replaceChildren(...rows.map(x=>{const e=document.createElement('li');for(const c of [rows.findIndex(y=>y.n===x.n)+1,x.nick,x.n]){const s=document.createElement('span');s.textContent=c;e.append(s)}if(x.tag===myTag)e.className='me';return e}));
+}
+async function load(now){
+ if(!myTag)await setTag();
+ paintRanks();
+ try{await pull(now)}catch{if(!ranks)paintRanks(t().bad2)}
 }
 function form(){const L=t();$('bt').textContent=L.rank;$('nl').textContent=L.nick;$('nick').value=S.nick;$('send').textContent=S.nick?L.edit:L.join;$('note').textContent=L.note;$('err').textContent='';$('gone').textContent=L.del;$('wipe').textContent=L.wipe;$('wq').textContent=L.wipeq;$('stay').textContent=L.stay;$('zap').textContent=L.zap;$('werr').textContent='';ask(false);$('gone').hidden=!S.nick;
  const [a,b,c]=$('tabs').children;for(const [e,x,y] of [[a,L.wk,L.st],[b,L.al,L.st],[c,L.lv,L.al]]){const s=document.createElement('small');s.textContent=y;e.replaceChildren(x,s)}}
-$('rank').onclick=()=>{form();$('board').showModal();load()};
+$('rank').onclick=()=>{form();$('board').showModal();load();report()};
 const ask=on=>{$('sure').hidden=!on;$('wipe').hidden=on};
 $('wipe').onclick=()=>{ask(true);$('wq').focus({preventScroll:true});$('sure').scrollIntoView({block:'end'})};
 $('stay').onclick=()=>{ask(false);$('wipe').focus()};
@@ -415,13 +434,13 @@ $('zap').onclick=async()=>{
  $('zap').disabled=true;$('werr').textContent='';
  try{
   if(S.nick){await busy.catch(()=>{});await post({del:true})}
-  const {lang,pick}=S;S={...fresh(),lang,pick};myTag='';$('board').close();open();scrollTo(0,0);
+  const {lang,pick}=S;S={...fresh(),lang,pick};myTag='';setTag();$('board').close();open();scrollTo(0,0);
  }catch{$('werr').textContent=t().err}
  $('zap').disabled=false;
 };
 $('shut').onclick=()=>$('board').close();
 $('board').onclick=e=>{if(e.target===$('board'))$('board').close()};
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.b;load()}};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.b;paintRanks()}};
 $('nick').oninput=()=>{$('err').textContent=''};
 $('join').onsubmit=async e=>{
  e.preventDefault();const L=t(),v=$('nick').value.trim();
@@ -437,6 +456,7 @@ $('gone').onclick=async()=>{try{await post({del:true});S.nick='';S.sent={};save(
  if(d?.v===2&&d.lv>0&&T[d.lang]&&d.path?.length&&/^[0-9a-f]{32}$/.test(d.pid)){S=d;if(!S.pick)S.lang=detect();P=make(S.lv,S.skip,seedOf(S.pid));if(S.path[0].n===P.s)view();else open()}
  else open();
 }
+setTag();pull().catch(()=>{});
 </script>
 </body>
 </html>
