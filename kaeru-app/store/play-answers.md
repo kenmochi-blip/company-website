@@ -6,7 +6,7 @@
 - アイコン：`icon-512.png`／紹介画像：`feature-en-US.png`、`feature-ja-JP.png`／画面：`screens/言語/1〜4.png`
 - 種類：ゲーム ＞ パズル／無料
 - 連絡先：info@smartandsmooth.com、https://smartandsmooth.com
-- プライバシーポリシー：https://smartandsmooth.com/kaeru/privacy/ （未公開）
+- プライバシーポリシー：https://smartandsmooth.com/kaeru/privacy/ （公開済み。本文は kaeru/privacy/index.html）
 
 ## アプリのコンテンツ
 - 広告：あり
