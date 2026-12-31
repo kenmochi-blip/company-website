@@ -92,9 +92,12 @@ h1{font-size:clamp(16px,4.9vw,20px);line-height:1.2;margin:0;font-weight:800}
 #msg{margin:4px 0 0;min-height:48px;text-align:center;font-size:15px;color:#e9fbf7}
 #sub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #sub button{min-height:56px;border-radius:16px;background:#083f4a;color:#fff;font-size:15px;line-height:1.25;padding:6px 4px}
-#sub small{display:block;font-size:13px;font-weight:500;color:#c4eef0}
 #done{background:#fff;color:var(--ink);border-radius:24px;padding:18px;text-align:center;display:grid;gap:10px}
-#ask{background:#fff;color:var(--ink);border-radius:20px;padding:16px;text-align:center;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#ask{border:0;width:min(400px,100vw - 32px);background:#fff;color:var(--ink);border-radius:24px;padding:20px 16px 16px;text-align:center}
+#ask[open]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#ask::backdrop,#how::backdrop{background:rgba(3,30,36,.75)}
+#ask h2{grid-column:1/-1;margin:0;font-size:22px;line-height:1.3;outline:0}#ask p .lvl{margin-top:4px}#ask #q2{font-weight:500;font-size:15px}
+#ask button:focus-visible,#how button:focus-visible{outline-color:var(--ink)}
 #ask p{grid-column:1/-1;margin:0;font-weight:800}
 #ask button{min-height:54px;border-radius:16px;background:var(--leaf);color:#123a08}
 #ask #ad{grid-column:1/-1;background:var(--sun);color:#3a2a00;line-height:1.25;padding:8px}#ask #ad small{display:block;font-weight:500;font-size:13px}
@@ -112,7 +115,7 @@ h1{font-size:clamp(16px,4.9vw,20px);line-height:1.2;margin:0;font-weight:800}
 #done button{min-height:54px;border-radius:18px;font-size:17px;background:var(--pink);color:#3d0619}
 #done button.b{background:#e0f4f3;color:var(--ink)}
 :lang(ko){word-break:keep-all}
-@media (max-width:380px){#sub button{font-size:13px;padding:6px 2px}#sub small{font-size:12px}}
+@media (max-width:380px){#sub button{font-size:13px;padding:6px 2px}}
 @media (max-width:350px){#sub button{letter-spacing:-.3px}#now b{font-size:38px}#now i{font-size:12px;padding:6px 8px}}
 #note1{min-height:52px;border-radius:16px;background:#fffdf2;color:var(--ink);font-size:16px}
 #memo{background:#fffdf2;color:var(--ink);border-radius:20px;overflow:hidden;margin-top:auto}
@@ -133,9 +136,9 @@ h1{font-size:clamp(16px,4.9vw,20px);line-height:1.2;margin:0;font-weight:800}
 /* メモを開いている間は池を縮める。キーは縦長にせず（56pxまで）、余った高さは池に返す */
 .memo{--p:.394;--c:395px;--h:100vh;--k:clamp(41px,calc((var(--h) - var(--w)*var(--p) - var(--c) - var(--st) - max(0px,var(--sb) - 10px))/4),56px);padding-top:var(--st)}
 @supports (height:100dvh){.memo{--h:100dvh}}
-.memo header,.memo #trail,.memo #best,.memo #rank{display:none}
+.memo header,.memo #trail,.memo #best,.memo #foot{display:none}
 .memo #pond{min-height:calc(var(--w)*var(--p));max-height:calc(var(--w)*.578)}.memo #scene{position:absolute;left:0;bottom:calc(var(--w)*-.078)}
-.memo #msg{min-height:23px;margin:0}.memo #sub small{display:none}.memo #sub button{min-height:44px}
+.memo #msg{min-height:23px;margin:0}.memo #sub button{min-height:44px}
 @media (max-width:370px){#mh{padding-left:12px;gap:5px}#mh button{padding:0 8px;font-size:13px}#mswp{width:42px}}
 @media (max-height:740px){.memo{--c:336px}.memo #play{gap:8px;padding-top:8px;padding-bottom:max(10px,var(--sb))}.memo #now b{font-size:38px}.memo #ops button{height:56px}}
 @media (max-height:640px){.memo{--p:.311}.memo #bar b,.memo #bar #lv{font-size:14px;padding:2px 10px}.memo #bar{top:6px}}
@@ -146,14 +149,15 @@ h1{font-size:clamp(16px,4.9vw,20px);line-height:1.2;margin:0;font-weight:800}
 <div id="ops"></div>
 <p id="msg" aria-live="polite" aria-atomic="true"></p>
 <div id="sub"><button id="undo"></button><button id="reset"></button><button id="give"></button></div>
-<div id="ask" hidden><p id="q" tabindex="-1"></p><button id="no"></button><button id="yes"></button><button id="ad" hidden></button></div>
+<dialog id="ask" aria-labelledby="qt"><h2 id="qt" tabindex="-1" autofocus></h2><p id="q"></p><p id="q2"></p><button id="no"></button><button id="yes"></button><button id="ad" hidden></button></dialog>
 <button id="note1" aria-expanded="false" aria-controls="memo"></button>
 <div id="memo" hidden><div id="mh"><b id="mt"></b><button id="mswp"><svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7H22M17 2L22 7L17 12M23 16H4M9 11L4 16L9 21"/></svg></button><button id="mclr"></button><button id="mcls"></button></div><div id="mb"><div id="pw"><div id="paper" tabindex="0" role="textbox" aria-multiline="true" aria-readonly="true" aria-labelledby="mt"><span id="tx"></span><i id="cr" aria-hidden="true"></i></div></div><div id="keys"></div></div></div>
 <div id="trail" class="way"></div>
 <div id="done" hidden><div id="pt" tabindex="-1"></div><p id="why"></p><div id="ex" class="way"></div><button id="next"></button><button id="share" class="b"></button><div id="pic" hidden><img id="shot" alt=""><p id="tip" tabindex="-1"></p><button id="keep" class="b" hidden></button></div></div>
-<p id="best"></p><button id="rank"></button>
+<p id="best"></p><div id="foot"><button id="rank"></button><button id="help">?</button></div>
 </section>
 <style>
+#foot{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:10px}#help{border-radius:16px;background:#083f4a;color:#fff;font-size:22px}
 #rank{min-height:52px;border-radius:16px;background:#083f4a;color:var(--sun);font-size:16px}
 #board{border:0;padding:0;width:min(520px,100vw - 24px);--t:max(3dvh,var(--st) + 10px);--b:max(3dvh,var(--sb) + 10px);inset-block:var(--t) var(--b);height:min(100dvh - var(--t) - var(--b),860px);max-height:none;border-radius:24px;overflow-y:auto;background:#fff;color:var(--ink)}
 #board[open]{display:flex;flex-direction:column}
@@ -214,6 +218,18 @@ h1{font-size:clamp(16px,4.9vw,20px);line-height:1.2;margin:0;font-weight:800}
 @media (max-height:780px){main:not(.memo) #play{gap:8px;padding-top:8px;padding-bottom:max(10px,var(--sb))}main:not(.memo) #now b{font-size:38px}main:not(.memo) #ops button{height:58px}#msg{margin:0}#sub button{min-height:48px;padding-block:3px}#note1,#rank{min-height:46px}#best,#trail{min-height:32px}}
 @media (max-height:680px){header{padding-bottom:4px;padding-top:calc(6px + var(--st))}main:not(.memo) #ops button{height:52px}#msg{min-height:44px;line-height:1.4;font-size:14px}#note1,#rank{min-height:44px}#best,#trail{min-height:26px}}
 </style>
+<style>
+#how{border:0;padding:0;width:min(460px,100vw - 24px);--t:max(3dvh,var(--st) + 10px);--b:max(3dvh,var(--sb) + 10px);inset-block:var(--t) var(--b);max-height:calc(100dvh - var(--t) - var(--b));border-radius:24px;background:#fff;color:var(--ink);overflow-y:auto}
+#how h2{margin:0;padding:18px 16px 12px;text-align:center;font-size:22px;line-height:1.3;outline:0}
+#how section{padding:0 16px}#demo{display:block;width:100%;height:auto;margin-bottom:14px}#demo text{font-weight:800;text-anchor:middle;font-family:inherit}
+#how ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:a}#how li{counter-increment:a;display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;line-height:1.5}
+#how li::before{content:counter(a);width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;display:grid;place-items:center}
+#how dl{margin:0;display:grid;gap:10px}#how dl>div{border-bottom:1px solid #d5e7e6;padding-bottom:10px}#how dl>div:last-child{border:0}
+#how dt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}#how dt b{border-radius:12px;padding:3px 11px;font-size:14px;background:#083f4a;color:#fff}#how dt .w{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px #9cc7c8}#how dt .n{background:#fffdf2;color:var(--ink);box-shadow:inset 0 0 0 2px #d9cf9a}#how dt .y{color:var(--sun)}
+#how dd{margin:0;font-size:15px;line-height:1.5}
+#hf{position:sticky;bottom:0;background:#fff;padding:12px 16px 16px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}#hf button{min-height:52px;border-radius:16px;background:#ff6f9f;color:#3d0619}#hf #hb{background:#e0f4f3;color:var(--ink)}
+</style>
+<dialog id="how" aria-labelledby="ht"><h2 id="ht" tabindex="-1" autofocus></h2><section id="p1"><svg id="demo" viewBox="0 0 320 146" role="img" aria-label="3 ×2 → 6, +4 → 10"><rect width="320" height="146" rx="16" fill="#cdeef0"/><path d="M0 100H320V112H0Z" fill="#8fd0d2"/><ellipse cx="48" cy="104" rx="24" ry="7" fill="#4c9a3c"/><ellipse cx="48" cy="102.500" rx="18" ry="4.500" fill="#7cc642"/><ellipse cx="160" cy="104" rx="24" ry="7" fill="#4c9a3c"/><ellipse cx="160" cy="102.500" rx="18" ry="4.500" fill="#7cc642"/><ellipse cx="272" cy="104" rx="24" ry="7" fill="#4c9a3c"/><ellipse cx="272" cy="102.500" rx="18" ry="4.500" fill="#7cc642"/><path d="M52 92Q104 14 156 92M164 92Q216 14 268 92" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/><g transform="translate(48 101) scale(1.2)"><use href="#face"/></g><g transform="translate(272 101) scale(1.2)"><g stroke="#d94579" stroke-width=".8"><path d="M0 1Q-22-2-19-14Q-8-12 0 1Z" fill="#ff9fc0"/><path d="M0 1Q22-2 19-14Q8-12 0 1Z" fill="#ff9fc0"/><path d="M0 1Q-14-10-9-21Q1-15 0 1Z" fill="#ff86af"/><path d="M0 1Q14-10 9-21Q-1-15 0 1Z" fill="#ff86af"/><path d="M0 1Q-8-14 0-26Q8-14 0 1Z" fill="#ff6f9f"/></g></g><rect x="83.0" y="27" width="42" height="25" rx="9" fill="#8fd14f"/><text x="104" y="46" fill="#123a08" font-size="17">×2</text><rect x="195.0" y="27" width="42" height="25" rx="9" fill="#8fd14f"/><text x="216" y="46" fill="#123a08" font-size="17">+4</text><text x="48" y="136" fill="#06343d" font-size="22">3</text><text x="160" y="136" fill="#06343d" font-size="22">6</text><text x="272" y="136" fill="#06343d" font-size="22">10</text></svg><ol></ol></section><section id="p2" hidden><dl></dl></section><div id="hf"><button id="hb" hidden></button><button id="hn"></button></div></dialog>
 <dialog id="board" aria-labelledby="bt"><header><h2 id="bt"></h2><button id="shut" aria-label="×">×</button></header>
 <div id="tabs"><button data-b="week"></button><button data-b="all"></button><button data-b="level"></button></div>
 <ol id="list" tabindex="0"></ol><div id="me" hidden></div>
@@ -227,48 +243,48 @@ import { calc, make, seedOf, week } from './core.js?2';
 const APP=window.KAERU_APP;
 // 言語を足すときは、この表に1つ加えるだけでよい
 const T={
- ja:{name:'日本語',flm:"名前を通報",flg:"この名前を通報",flq:"「***」を通報しますか？",flo:"通報しました。この名前はもう表示しません",nono:"この名前は使えません。別の名前にしてください",flb:"通報する",bk:"元に戻す",swp:"左右を入れ替える",memo:"メモ",clr:"全部消す",cls:"とじる",spc:"空白。2回押すと改行",bks:"1文字消す",adb:"広告を見て答えを表示",ads:"レベルはそのまま",kept:"レベルはそのままです。次は新しい問題に挑戦しよう",adx:"広告を表示できませんでした",priv:"プライバシーポリシー",cons:"広告の同意設定",mng:"名前の変更・記録の管理",you:"あなた",wipe:"レベル1から始め直す",wipeq:"レベル、自己ベスト、かえるの飾り、ランキングの記録がすべて消えます。元には戻せません。",stay:"やめておく",zap:"消して始め直す",four:"ここからは計算ボタンが4つになります",rank:"ランキング",wk:"今週",al:"全期間",st:"一発連続",nick:"ニックネーム（12文字まで）",join:"参加する",edit:"変更する",note:"本名は書かないでください。参加後は、記録を更新するたびに自動で載ります。",empty:"まだ記録がありません。最初の1人になろう！",bad2:"ランキングを読み込めませんでした",first:"レベル1を解くと参加できます",err:"送信できませんでした。少し待ってから、もう一度お試しください",del:"ランキングから自分の記録を消す",gone:"消しました",best:'自己ベスト',ttl:'かえるの最短ジャンプ',lv:'レベル',cmb:n=>`一発連続 ${n}`,now:'いまの数',goal:'目標',cnt:(n,m)=>`${n}手 / 最短${m}手`,
-  undo:'1手戻す',reset:'やり直す',give:'答えを見る',down:'レベル−1',ends:"連続が途切れる",hi:"計算ボタンで跳んで、最短の手数で花に着くとレベルアップ",think:'じっくり考えてから跳んで大丈夫です',
+ ja:{name:'日本語',hwt:"遊び方",hw2:"画面の見かた",h1:"緑のボタンを押すと、かえるが計算した数へ跳びます",h2:"いちばん少ない手数で花に着くと、レベルが上がります",h3:"時間の制限はありません。じっくり考えて大丈夫です",i1:"今の手数と、いちばん少ない手数",i2:"やり直さずに最短で解いた問題が、続いている数",i3:"使うと、一発連続が途切れます",i4:"見ると、レベルが1つ下がります",i5:"途中の計算を書いておけます",i6:"一発連続とレベルを、みんなと比べられます",nxp:"次へ",hgo:"はじめる",bkp:"戻る",brk:n=>n?`一発連続 ${n} が途切れます`:`この問題は一発連続に数えません`,flm:"名前を通報",flg:"この名前を通報",flq:"「***」を通報しますか？",flo:"通報しました。この名前はもう表示しません",nono:"この名前は使えません。別の名前にしてください",flb:"通報する",bk:"元に戻す",swp:"左右を入れ替える",memo:"メモ",clr:"全部消す",cls:"とじる",spc:"空白。2回押すと改行",bks:"1文字消す",adb:"広告を見て答えを表示",ads:"レベルはそのまま",kept:"レベルはそのままです。次は新しい問題に挑戦しよう",adx:"広告を表示できませんでした",priv:"プライバシーポリシー",cons:"広告の同意設定",mng:"名前の変更・記録の管理",you:"あなた",wipe:"レベル1から始め直す",wipeq:"レベル、自己ベスト、かえるの飾り、ランキングの記録がすべて消えます。元には戻せません。",stay:"やめておく",zap:"消して始め直す",four:"ここからは計算ボタンが4つになります",rank:"ランキング",wk:"今週",al:"全期間",st:"一発連続",nick:"ニックネーム（12文字まで）",join:"参加する",edit:"変更する",note:"本名は書かないでください。参加後は、記録を更新するたびに自動で載ります。",empty:"まだ記録がありません。最初の1人になろう！",bad2:"ランキングを読み込めませんでした",first:"レベル1を解くと参加できます",err:"送信できませんでした。少し待ってから、もう一度お試しください",del:"ランキングから自分の記録を消す",gone:"消しました",best:'自己ベスト',ttl:'かえるの最短ジャンプ',lv:'レベル',cmb:n=>`一発連続 ${n}`,now:'いまの数',goal:'目標',cnt:(n,m)=>`${n}手 / 最短${m}手`,
+  undo:'1手戻す',reset:'やり直す',give:'答えを見る',hi:"計算ボタンで跳んで、最短の手数で花に着くとレベルアップ",think:'じっくり考えてから跳んで大丈夫です',
   div:(a,n)=>`${a}は${n}で割り切れないので跳べません`,out:'0〜999の外には跳べません',none:'まだ跳んでいません',sure:'答えを見るとレベルが下がります',sure1:'答えを見ますか？ レベル1なので下がりません',no:'自分で考える',
   up:n=>`レベル${n}に上がった！`,one:'一発で最短',ok:'最短で到着',near:'着いた！ でも最短ではない',more:n=>`あと${n}手短くできます`,gave:'答えを見たのでレベルダウン',gave1:'次は自力で跳んでみよう',ans:'最短の跳び方',next:'次の問題へ',retry:"もう一度挑戦",
   share:'画像でシェア',tip:'画像を長押しすると、共有・コピー・保存ができます',save:'画像を保存',bad:'画像を作れませんでした',clear:n=>`レベル${n}に到達！`,ask:n=>`最短${n}手。解ける？`},
- en:{name:'English',flm:"Report a name",flg:"Report this name",flq:"Report the name “***”?",flo:"Reported. You won’t see this name again",nono:"You can’t use this name. Please choose another",flb:"Report",bk:"Undo",swp:"Move keypad to the other side",memo:"Notes",clr:"Clear",cls:"Close",spc:"Space. Press twice for a new line",bks:"Delete one character",adb:"Watch an ad to see the answer",ads:"Keep your level",kept:"Your level stays the same. Now try a new puzzle",adx:"Couldn’t show an ad",priv:"Privacy policy",cons:"Ad consent settings",mng:"Name and records",you:"You",wipe:"Start over from level 1",wipeq:"Your level, personal bests, frog decorations and leaderboard records will all be deleted. This can’t be undone.",stay:"Cancel",zap:"Delete and start over",four:"From here on, you get 4 calculation buttons",rank:"Leaderboard",wk:"This week",al:"All time",st:"Streak",nick:"Nickname (up to 12 characters)",join:"Join",edit:"Update",note:"Please don’t use your real name. After you join, new records are added automatically.",empty:"No records yet. Be the first!",bad2:"Couldn’t load the leaderboard",first:"Solve level 1 to join",err:"Couldn’t send. Please wait a moment and try again",del:"Remove my records from the leaderboard",gone:"Removed",best:'Your best',ttl:'Frog: Fewest Hops',lv:'Level',cmb:n=>`First-try streak ${n}`,now:'Now',goal:'Goal',cnt:(n,m)=>`${n} ${n===1?'hop':'hops'} / fewest ${m}`,
-  undo:'Undo',reset:'Restart',give:'See answer',down:'Level −1',ends:'Ends streak',hi:'Use the buttons to hop. Reach the flower in the fewest hops to level up',think:'Take your time before you hop',
+ en:{name:'English',hwt:"How to play",hw2:"What’s on the screen",h1:"Tap a green button and the frog hops to the result",h2:"Reach the flower in the fewest hops to level up",h3:"There’s no time limit. Take as long as you like",i1:"Your hops so far, and the fewest possible",i2:"Puzzles in a row solved in the fewest hops at the first try",i3:"Using these ends your streak",i4:"Costs you one level",i5:"A place to jot down numbers",i6:"Compare your streak and level with others",nxp:"Next",hgo:"Start",bkp:"Back",brk:n=>n?`This ends your first-try streak of ${n}`:`This puzzle won’t count toward your streak`,flm:"Report a name",flg:"Report this name",flq:"Report the name “***”?",flo:"Reported. You won’t see this name again",nono:"You can’t use this name. Please choose another",flb:"Report",bk:"Undo",swp:"Move keypad to the other side",memo:"Notes",clr:"Clear",cls:"Close",spc:"Space. Press twice for a new line",bks:"Delete one character",adb:"Watch an ad to see the answer",ads:"Keep your level",kept:"Your level stays the same. Now try a new puzzle",adx:"Couldn’t show an ad",priv:"Privacy policy",cons:"Ad consent settings",mng:"Name and records",you:"You",wipe:"Start over from level 1",wipeq:"Your level, personal bests, frog decorations and leaderboard records will all be deleted. This can’t be undone.",stay:"Cancel",zap:"Delete and start over",four:"From here on, you get 4 calculation buttons",rank:"Leaderboard",wk:"This week",al:"All time",st:"Streak",nick:"Nickname (up to 12 characters)",join:"Join",edit:"Update",note:"Please don’t use your real name. After you join, new records are added automatically.",empty:"No records yet. Be the first!",bad2:"Couldn’t load the leaderboard",first:"Solve level 1 to join",err:"Couldn’t send. Please wait a moment and try again",del:"Remove my records from the leaderboard",gone:"Removed",best:'Your best',ttl:'Frog: Fewest Hops',lv:'Level',cmb:n=>`First-try streak ${n}`,now:'Now',goal:'Goal',cnt:(n,m)=>`${n} ${n===1?'hop':'hops'} / fewest ${m}`,
+  undo:'Undo',reset:'Restart',give:'See answer',hi:'Use the buttons to hop. Reach the flower in the fewest hops to level up',think:'Take your time before you hop',
   div:(a,n)=>`Can’t hop: ${a} isn’t divisible by ${n}`,out:"You have to stay between 0 and 999",none:"You haven’t hopped yet",sure:'Seeing the answer costs you a level',sure1:"See the answer? You’re on level 1, so you won’t lose a level",no:'Keep trying',
   up:n=>`Level ${n} reached!`,one:'Fewest hops, first try',ok:'Fewest hops',near:'You made it, but not in the fewest hops',more:n=>`It can be done in ${n} fewer ${n===1?'hop':'hops'}`,gave:"You saw the answer, so you dropped a level",gave1:'Try the next one yourself',ans:"Shortest solution",next:'Next puzzle',retry:'Try again',
   share:'Share as image',tip:'Press and hold the image to share, copy or save it',save:'Save image',bad:"Couldn’t make the image",clear:n=>`Reached level ${n}!`,ask:n=>`Can you do it in ${n} ${n===1?'hop':'hops'}?`},
- es:{name:'Español',flm:"Denunciar un nombre",flg:"Denunciar este nombre",flq:"¿Denunciar el nombre «***»?",flo:"Denunciado. Ya no verás este nombre",nono:"No puedes usar este nombre. Elige otro",flb:"Denunciar",bk:"Recuperar",swp:"Cambiar de lado",memo:"Notas",clr:"Borrar todo",cls:"Cerrar",spc:"Espacio. Pulsa dos veces para saltar de línea",bks:"Borrar un carácter",adb:"Ver anuncio y desbloquear la solución",ads:"Conservas el nivel",kept:"Conservas tu nivel. Ahora prueba un reto nuevo",adx:"No se pudo mostrar el anuncio",priv:"Política de privacidad",cons:"Consentimiento de anuncios",mng:"Apodo y récords",you:"Tú",wipe:"Empezar de nuevo desde el nivel 1",wipeq:"Se borrarán tu nivel, tus récords, los adornos de la rana y tus puestos en la clasificación. No se puede deshacer.",stay:"Cancelar",zap:"Borrar y reiniciar",four:"A partir de aquí tienes cuatro botones de cálculo",rank:"Clasificación",wk:"Esta semana",al:"Histórico",st:"Racha",nick:"Apodo (hasta 12 caracteres)",join:"Unirme",edit:"Cambiar",note:"No uses tu nombre real. Tras unirte, tus nuevos récords se añaden solos.",empty:"Aún no hay récords. ¡Sé el primero!",bad2:"No se pudo cargar la clasificación",first:"Resuelve el nivel 1 para unirte",err:"No se pudo enviar. Espera un momento e inténtalo de nuevo",del:"Eliminar mis récords de la clasificación",gone:"Récords eliminados",best:'Tu récord',ttl:'La ruta de la rana',lv:'Nivel',cmb:n=>`Racha de ${n}`,now:'Ahora',goal:'Meta',cnt:(n,m)=>`Saltos: ${n} / mín. ${m}`,
-  undo:'Deshacer',reset:'Reiniciar',give:'Ver solución',down:'Nivel −1',ends:'Corta la racha',hi:'Salta con los botones. Llega a la flor con el mínimo de saltos para subir de nivel',think:'Piensa con calma antes de saltar',
+ es:{name:'Español',hwt:"Cómo se juega",hw2:"Qué hay en la pantalla",h1:"Toca un botón verde y la rana salta al resultado",h2:"Llega a la flor con el mínimo de saltos para subir de nivel",h3:"No hay límite de tiempo. Piensa con calma",i1:"Tus saltos hasta ahora y el mínimo posible",i2:"Retos seguidos resueltos a la primera con el mínimo de saltos",i3:"Si los usas, se corta la racha",i4:"Te baja un nivel",i5:"Para apuntar los cálculos",i6:"Compara tu racha y tu nivel con los demás",nxp:"Siguiente",hgo:"Empezar",bkp:"Atrás",brk:n=>n?`Se corta tu racha de ${n}`:`Este reto no contará para tu racha`,flm:"Denunciar un nombre",flg:"Denunciar este nombre",flq:"¿Denunciar el nombre «***»?",flo:"Denunciado. Ya no verás este nombre",nono:"No puedes usar este nombre. Elige otro",flb:"Denunciar",bk:"Recuperar",swp:"Cambiar de lado",memo:"Notas",clr:"Borrar todo",cls:"Cerrar",spc:"Espacio. Pulsa dos veces para saltar de línea",bks:"Borrar un carácter",adb:"Ver anuncio y desbloquear la solución",ads:"Conservas el nivel",kept:"Conservas tu nivel. Ahora prueba un reto nuevo",adx:"No se pudo mostrar el anuncio",priv:"Política de privacidad",cons:"Consentimiento de anuncios",mng:"Apodo y récords",you:"Tú",wipe:"Empezar de nuevo desde el nivel 1",wipeq:"Se borrarán tu nivel, tus récords, los adornos de la rana y tus puestos en la clasificación. No se puede deshacer.",stay:"Cancelar",zap:"Borrar y reiniciar",four:"A partir de aquí tienes cuatro botones de cálculo",rank:"Clasificación",wk:"Esta semana",al:"Histórico",st:"Racha",nick:"Apodo (hasta 12 caracteres)",join:"Unirme",edit:"Cambiar",note:"No uses tu nombre real. Tras unirte, tus nuevos récords se añaden solos.",empty:"Aún no hay récords. ¡Sé el primero!",bad2:"No se pudo cargar la clasificación",first:"Resuelve el nivel 1 para unirte",err:"No se pudo enviar. Espera un momento e inténtalo de nuevo",del:"Eliminar mis récords de la clasificación",gone:"Récords eliminados",best:'Tu récord',ttl:'La ruta de la rana',lv:'Nivel',cmb:n=>`Racha de ${n}`,now:'Ahora',goal:'Meta',cnt:(n,m)=>`Saltos: ${n} / mín. ${m}`,
+  undo:'Deshacer',reset:'Reiniciar',give:'Ver solución',hi:'Salta con los botones. Llega a la flor con el mínimo de saltos para subir de nivel',think:'Piensa con calma antes de saltar',
   div:(a,n)=>`${a} no es divisible entre ${n}`,out:"Solo puedes saltar a números del 0 al 999",none:'Aún no has saltado',sure:"Si ves la solución, bajas un nivel",sure1:'¿Ver la solución? Estás en el nivel 1, así que no bajarás',no:'Seguir pensando',
   up:n=>`¡Subes al nivel ${n}!`,one:'Mínimo de saltos a la primera',ok:'Mínimo de saltos',near:'¡Llegaste! Pero hay un camino más corto',more:n=>`Se puede con ${n} ${n===1?'salto':'saltos'} menos`,gave:'Viste la solución y bajas un nivel',gave1:"Intenta resolver el próximo por tu cuenta",ans:'El camino más corto',next:'Siguiente reto',retry:'Intentar de nuevo',
   share:'Compartir imagen',tip:'Mantén pulsada la imagen para compartirla, copiarla o guardarla',save:'Guardar imagen',bad:'No se pudo crear la imagen',clear:n=>`¡Nivel ${n} alcanzado!`,ask:n=>`¿Lo logras en ${n} ${n===1?'salto':'saltos'}?`},
- pt:{name:'Português',flm:"Denunciar um nome",flg:"Denunciar este nome",flq:"Denunciar o nome “***”?",flo:"Denúncia enviada. Você não verá mais este nome",nono:"Você não pode usar este nome. Escolha outro",flb:"Denunciar",bk:"Restaurar",swp:"Trocar de lado",memo:"Notas",clr:"Apagar tudo",cls:"Fechar",spc:"Espaço. Toque duas vezes para pular linha",bks:"Apagar um caractere",adb:"Ver anúncio e liberar a resposta",ads:"Mantém o nível",kept:"Você mantém seu nível. Tente um novo desafio",adx:"Não foi possível mostrar o anúncio",priv:"Política de privacidade",cons:"Consentimento de anúncios",mng:"Apelido e recordes",you:"Você",wipe:"Recomeçar do nível 1",wipeq:"Seu nível, seus recordes, os enfeites do sapo e seus registros no ranking serão apagados. Isso não pode ser desfeito.",stay:"Cancelar",zap:"Apagar e recomeçar",four:"A partir daqui, são quatro botões de cálculo",rank:"Ranking",wk:"Esta semana",al:"Geral",st:"Sequência",nick:"Apelido (até 12 caracteres)",join:"Participar",edit:"Alterar",note:"Não use seu nome verdadeiro. Depois de entrar, novos recordes são enviados automaticamente.",empty:"Ainda não há recordes. Seja o primeiro!",bad2:"Não foi possível carregar o ranking",first:"Resolva o nível 1 para participar",err:"Não foi possível enviar. Espere um pouco e tente de novo",del:"Remover meus recordes do ranking",gone:"Recordes removidos",best:'Seu recorde',ttl:'A rota do sapo',lv:'Nível',cmb:n=>`Sequência de ${n}`,now:'Agora',goal:'Meta',cnt:(n,m)=>`Pulos: ${n} / mín. ${m}`,
-  undo:'Desfazer',reset:'Recomeçar',give:'Ver resposta',down:'Nível −1',ends:'Zera a sequência',hi:"Pule com os botões. Chegue à flor com o mínimo de pulos para subir de nível",think:'Pense com calma antes de pular',
+ pt:{name:'Português',hwt:"Como jogar",hw2:"O que há na tela",h1:"Toque em um botão verde e o sapo pula para o resultado",h2:"Chegue à flor com o mínimo de pulos para subir de nível",h3:"Não há limite de tempo. Pense com calma",i1:"Seus pulos até agora e o mínimo possível",i2:"Desafios seguidos resolvidos de primeira com o mínimo de pulos",i3:"Se você usar, a sequência acaba",i4:"Faz você descer um nível",i5:"Para anotar as contas",i6:"Compare sua sequência e seu nível com os outros",nxp:"Próximo",hgo:"Começar",bkp:"Voltar",brk:n=>n?`Sua sequência de ${n} vai acabar`:`Este desafio não vai contar para a sequência`,flm:"Denunciar um nome",flg:"Denunciar este nome",flq:"Denunciar o nome “***”?",flo:"Denúncia enviada. Você não verá mais este nome",nono:"Você não pode usar este nome. Escolha outro",flb:"Denunciar",bk:"Restaurar",swp:"Trocar de lado",memo:"Notas",clr:"Apagar tudo",cls:"Fechar",spc:"Espaço. Toque duas vezes para pular linha",bks:"Apagar um caractere",adb:"Ver anúncio e liberar a resposta",ads:"Mantém o nível",kept:"Você mantém seu nível. Tente um novo desafio",adx:"Não foi possível mostrar o anúncio",priv:"Política de privacidade",cons:"Consentimento de anúncios",mng:"Apelido e recordes",you:"Você",wipe:"Recomeçar do nível 1",wipeq:"Seu nível, seus recordes, os enfeites do sapo e seus registros no ranking serão apagados. Isso não pode ser desfeito.",stay:"Cancelar",zap:"Apagar e recomeçar",four:"A partir daqui, são quatro botões de cálculo",rank:"Ranking",wk:"Esta semana",al:"Geral",st:"Sequência",nick:"Apelido (até 12 caracteres)",join:"Participar",edit:"Alterar",note:"Não use seu nome verdadeiro. Depois de entrar, novos recordes são enviados automaticamente.",empty:"Ainda não há recordes. Seja o primeiro!",bad2:"Não foi possível carregar o ranking",first:"Resolva o nível 1 para participar",err:"Não foi possível enviar. Espere um pouco e tente de novo",del:"Remover meus recordes do ranking",gone:"Recordes removidos",best:'Seu recorde',ttl:'A rota do sapo',lv:'Nível',cmb:n=>`Sequência de ${n}`,now:'Agora',goal:'Meta',cnt:(n,m)=>`Pulos: ${n} / mín. ${m}`,
+  undo:'Desfazer',reset:'Recomeçar',give:'Ver resposta',hi:"Pule com os botões. Chegue à flor com o mínimo de pulos para subir de nível",think:'Pense com calma antes de pular',
   div:(a,n)=>`${a} não é divisível por ${n}`,out:'Só dá para pular entre 0 e 999',none:'Você ainda não pulou',sure:'Ver a resposta faz você descer um nível',sure1:"Ver a resposta? Você está no nível 1, então não vai descer de nível",no:'Continuar pensando',
   up:n=>`Você subiu para o nível ${n}!`,one:"Mínimo de pulos, de primeira",ok:"Mínimo de pulos",near:'Chegou! Mas há um caminho mais curto',more:n=>`Dá para fazer com ${n} ${n===1?'pulo':'pulos'} a menos`,gave:'Você viu a resposta e desceu um nível',gave1:"Tente o próximo por conta própria",ans:'O caminho mais curto',next:'Próximo desafio',retry:'Tentar de novo',
   share:'Compartilhar imagem',tip:'Toque e segure a imagem para compartilhar, copiar ou salvar',save:'Salvar imagem',bad:'Não foi possível criar a imagem',clear:n=>`Cheguei ao nível ${n}!`,ask:n=>`Você consegue em ${n} ${n===1?'pulo':'pulos'}?`},
- fr:{name:'Français',flm:"Signaler un nom",flg:"Signaler ce nom",flq:"Signaler le nom « *** » ?",flo:"Signalé. Tu ne verras plus ce nom",nono:"Tu ne peux pas utiliser ce nom. Choisis-en un autre",flb:"Signaler",bk:"Restaurer",swp:"Changer de côté",memo:"Notes",clr:"Tout effacer",cls:"Fermer",spc:"Espace. Appuie deux fois pour aller à la ligne",bks:"Effacer un caractère",adb:"Voir une pub pour avoir la solution",ads:"Tu gardes ton niveau",kept:"Tu gardes ton niveau. Essaie une nouvelle énigme",adx:"Impossible d’afficher la publicité",priv:"Politique de confidentialité",cons:"Consentement publicitaire",mng:"Pseudo et records",you:"Toi",wipe:"Repartir du niveau 1",wipeq:"Ton niveau, tes records, les accessoires de la grenouille et tes scores au classement seront effacés. C’est irréversible.",stay:"Annuler",zap:"Tout effacer",four:"À partir d’ici, tu as quatre boutons de calcul",rank:"Classement",wk:"Semaine",al:"Général",st:"Série",nick:"Pseudo (12 caractères max.)",join:"Participer",edit:"Modifier",note:"N’utilise pas ton vrai nom. Après ton inscription, tes nouveaux records s’ajoutent automatiquement.",empty:"Aucun record pour l’instant. Sois le premier !",bad2:"Impossible de charger le classement",first:"Résous le niveau 1 pour participer",err:"Envoi impossible. Patiente un peu et réessaie",del:"Supprimer mes records du classement",gone:"Records supprimés",best:'Ton record',ttl:'Grenouille : au plus court',lv:'Niveau',cmb:n=>`Série de ${n}`,now:'Actuel',goal:"Objectif",cnt:(n,m)=>`Sauts : ${n} / min. ${m}`,
-  undo:'Annuler',reset:"Recommencer",give:'Voir la solution',down:'Niveau −1',ends:'Fin de la série',hi:"Utilise les boutons pour sauter. Atteins la fleur en un minimum de sauts pour monter de niveau",think:'Prends ton temps avant de sauter',
+ fr:{name:'Français',hwt:"Comment jouer",hw2:"Ce qu’il y a à l’écran",h1:"Touche un bouton vert : la grenouille saute jusqu’au résultat",h2:"Atteins la fleur en un minimum de sauts pour monter de niveau",h3:"Pas de limite de temps. Réfléchis tranquillement",i1:"Tes sauts jusqu’ici et le minimum possible",i2:"Énigmes réussies d’affilée, du premier coup et en un minimum de sauts",i3:"Les utiliser met fin à ta série",i4:"Fait perdre un niveau",i5:"Pour noter tes calculs",i6:"Compare ta série et ton niveau avec les autres",nxp:"Suivant",hgo:"Commencer",bkp:"Retour",brk:n=>n?`Ta série de ${n} prendra fin`:`Cette énigme ne comptera pas dans ta série`,flm:"Signaler un nom",flg:"Signaler ce nom",flq:"Signaler le nom « *** » ?",flo:"Signalé. Tu ne verras plus ce nom",nono:"Tu ne peux pas utiliser ce nom. Choisis-en un autre",flb:"Signaler",bk:"Restaurer",swp:"Changer de côté",memo:"Notes",clr:"Tout effacer",cls:"Fermer",spc:"Espace. Appuie deux fois pour aller à la ligne",bks:"Effacer un caractère",adb:"Voir une pub pour avoir la solution",ads:"Tu gardes ton niveau",kept:"Tu gardes ton niveau. Essaie une nouvelle énigme",adx:"Impossible d’afficher la publicité",priv:"Politique de confidentialité",cons:"Consentement publicitaire",mng:"Pseudo et records",you:"Toi",wipe:"Repartir du niveau 1",wipeq:"Ton niveau, tes records, les accessoires de la grenouille et tes scores au classement seront effacés. C’est irréversible.",stay:"Annuler",zap:"Tout effacer",four:"À partir d’ici, tu as quatre boutons de calcul",rank:"Classement",wk:"Semaine",al:"Général",st:"Série",nick:"Pseudo (12 caractères max.)",join:"Participer",edit:"Modifier",note:"N’utilise pas ton vrai nom. Après ton inscription, tes nouveaux records s’ajoutent automatiquement.",empty:"Aucun record pour l’instant. Sois le premier !",bad2:"Impossible de charger le classement",first:"Résous le niveau 1 pour participer",err:"Envoi impossible. Patiente un peu et réessaie",del:"Supprimer mes records du classement",gone:"Records supprimés",best:'Ton record',ttl:'Grenouille : au plus court',lv:'Niveau',cmb:n=>`Série de ${n}`,now:'Actuel',goal:"Objectif",cnt:(n,m)=>`Sauts : ${n} / min. ${m}`,
+  undo:'Revenir d’un saut',reset:"Recommencer",give:'Voir la solution',hi:"Utilise les boutons pour sauter. Atteins la fleur en un minimum de sauts pour monter de niveau",think:'Prends ton temps avant de sauter',
   div:(a,n)=>`${a} n’est pas divisible par ${n}`,out:"Tu ne peux sauter qu’entre 0 et 999",none:'Tu n’as pas encore sauté',sure:'Voir la solution fait perdre un niveau',sure1:'Voir la solution ? Tu es au niveau 1, tu ne descendras pas',no:'Continuer à chercher',
   up:n=>`Tu passes au niveau ${n} !`,one:'Minimum de sauts du premier coup',ok:'Minimum de sauts',near:"Tu y es ! Mais il y a plus court",more:n=>`C’est possible avec ${n} ${n>1?'sauts':'saut'} de moins`,gave:'Tu as vu la solution : un niveau de moins',gave1:'Essaie la prochaine sans aide',ans:'Le chemin le plus court',next:'Énigme suivante',retry:'Réessayer',
   share:'Partager en image',tip:'Appuie longuement sur l’image pour la partager, la copier ou l’enregistrer',save:'Enregistrer l’image',bad:'Impossible de créer l’image',clear:n=>`Niveau ${n} atteint !`,ask:n=>`Tu y arrives en ${n} ${n>1?'sauts':'saut'} ?`},
- de:{name:'Deutsch',flm:"Namen melden",flg:"Diesen Namen melden",flq:"Den Namen „***“ melden?",flo:"Gemeldet. Du siehst diesen Namen nicht mehr",nono:"Dieser Name ist nicht erlaubt. Bitte wähle einen anderen",flb:"Melden",bk:"Rückgängig",swp:"Tastenfeld links/rechts tauschen",memo:"Notizen",clr:"Leeren",cls:"Schließen",spc:"Leerzeichen. Zweimal tippen für eine neue Zeile",bks:"Ein Zeichen löschen",adb:"Mit Werbung zur Lösung",ads:"Level bleibt erhalten",kept:"Dein Level bleibt erhalten. Versuche ein neues Rätsel",adx:"Die Werbung konnte nicht angezeigt werden",priv:"Datenschutzerklärung",cons:"Werbeeinwilligung",mng:"Name und Rekorde",you:"Du",wipe:"Wieder bei Level 1 anfangen",wipeq:"Dein Level, deine Rekorde, der Schmuck deines Froschs und deine Einträge in der Rangliste werden gelöscht. Das lässt sich nicht rückgängig machen.",stay:"Abbrechen",zap:"Löschen und neu beginnen",four:"Ab jetzt hast du vier Rechentasten",rank:"Rangliste",wk:"Diese Woche",al:"Gesamt",st:"Serie",nick:"Spitzname (bis 12 Zeichen)",join:"Mitmachen",edit:"Ändern",note:"Verwende bitte nicht deinen echten Namen. Wenn du mitmachst, werden neue Rekorde automatisch eingetragen.",empty:"Noch keine Einträge. Mach den Anfang!",bad2:"Die Rangliste konnte nicht geladen werden",first:"Löse Level 1, um mitzumachen",err:"Senden fehlgeschlagen. Bitte warte kurz und versuche es erneut",del:"Meine Einträge aus der Rangliste entfernen",gone:"Entfernt",best:'Dein Rekord',ttl:'Frosch: kürzester Weg',lv:'Level',cmb:n=>`Serie: ${n}`,now:'Jetzt',goal:'Ziel',cnt:(n,m)=>`${n} / mind. ${m} ${m===1?'Sprung':'Sprünge'}`,
-  undo:"Sprung zurück",reset:'Neu starten',give:'Lösung zeigen',down:'Level −1',ends:"Serie endet",hi:'Springe mit den Tasten. Erreiche die Blume mit möglichst wenigen Sprüngen und steige ein Level auf',think:"Lass dir ruhig Zeit zum Nachdenken",
+ de:{name:'Deutsch',hwt:"So geht’s",hw2:"Das siehst du auf dem Bildschirm",h1:"Tippe auf eine grüne Taste und der Frosch springt zum Ergebnis",h2:"Erreiche die Blume mit möglichst wenigen Sprüngen, um ein Level aufzusteigen",h3:"Es gibt kein Zeitlimit. Lass dir ruhig Zeit",i1:"Deine Sprünge bisher und die kleinstmögliche Zahl",i2:"So viele Rätsel hast du in Folge auf Anhieb auf dem kürzesten Weg gelöst",i3:"Wenn du sie benutzt, endet deine Serie",i4:"Kostet dich ein Level",i5:"Platz für deine Zwischenrechnungen",i6:"Vergleiche deine Serie und dein Level mit anderen",nxp:"Weiter",hgo:"Los geht’s",bkp:"Zurück",brk:n=>n?`Deine Serie von ${n} endet damit`:`Dieses Rätsel zählt dann nicht für deine Serie`,flm:"Namen melden",flg:"Diesen Namen melden",flq:"Den Namen „***“ melden?",flo:"Gemeldet. Du siehst diesen Namen nicht mehr",nono:"Dieser Name ist nicht erlaubt. Bitte wähle einen anderen",flb:"Melden",bk:"Rückgängig",swp:"Tastenfeld links/rechts tauschen",memo:"Notizen",clr:"Leeren",cls:"Schließen",spc:"Leerzeichen. Zweimal tippen für eine neue Zeile",bks:"Ein Zeichen löschen",adb:"Mit Werbung zur Lösung",ads:"Level bleibt erhalten",kept:"Dein Level bleibt erhalten. Versuche ein neues Rätsel",adx:"Die Werbung konnte nicht angezeigt werden",priv:"Datenschutzerklärung",cons:"Werbeeinwilligung",mng:"Name und Rekorde",you:"Du",wipe:"Wieder bei Level 1 anfangen",wipeq:"Dein Level, deine Rekorde, der Schmuck deines Froschs und deine Einträge in der Rangliste werden gelöscht. Das lässt sich nicht rückgängig machen.",stay:"Abbrechen",zap:"Löschen und neu beginnen",four:"Ab jetzt hast du vier Rechentasten",rank:"Rangliste",wk:"Diese Woche",al:"Gesamt",st:"Serie",nick:"Spitzname (bis 12 Zeichen)",join:"Mitmachen",edit:"Ändern",note:"Verwende bitte nicht deinen echten Namen. Wenn du mitmachst, werden neue Rekorde automatisch eingetragen.",empty:"Noch keine Einträge. Mach den Anfang!",bad2:"Die Rangliste konnte nicht geladen werden",first:"Löse Level 1, um mitzumachen",err:"Senden fehlgeschlagen. Bitte warte kurz und versuche es erneut",del:"Meine Einträge aus der Rangliste entfernen",gone:"Entfernt",best:'Dein Rekord',ttl:'Frosch: kürzester Weg',lv:'Level',cmb:n=>`Serie: ${n}`,now:'Jetzt',goal:'Ziel',cnt:(n,m)=>`${n} / mind. ${m} ${m===1?'Sprung':'Sprünge'}`,
+  undo:"Sprung zurück",reset:'Neu starten',give:'Lösung zeigen',hi:'Springe mit den Tasten. Erreiche die Blume mit möglichst wenigen Sprüngen und steige ein Level auf',think:"Lass dir ruhig Zeit zum Nachdenken",
   div:(a,n)=>`${a} ist nicht durch ${n} teilbar`,out:'Du kannst nur zwischen 0 und 999 springen',none:'Du bist noch nicht gesprungen',sure:'Die Lösung kostet dich ein Level',sure1:"Lösung zeigen? Du bist auf Level 1, tiefer geht es nicht",no:'Selbst lösen',
   up:n=>`Aufstieg auf Level ${n}!`,one:'Kürzester Weg auf Anhieb',ok:"Kürzesten Weg gefunden",near:'Geschafft! Aber es geht kürzer',more:n=>`Es geht mit ${n} ${n===1?'Sprung':'Sprüngen'} weniger`,gave:'Lösung angesehen: ein Level zurück',gave1:"Versuche das nächste Rätsel allein",ans:'Der kürzeste Weg',next:'Nächstes Rätsel',retry:'Noch einmal',
   share:'Als Bild teilen',tip:'Halte das Bild gedrückt, um es zu teilen, zu kopieren oder zu speichern',save:'Bild speichern',bad:'Das Bild konnte nicht erstellt werden',clear:n=>`Level ${n} erreicht!`,ask:n=>`Schaffst du es in ${n} ${n===1?'Sprung':'Sprüngen'}?`},
- ko:{name:'한국어',flm:"닉네임 신고",flg:"이 닉네임 신고",flq:"‘***’ 닉네임을 신고할까요?",flo:"신고했어요. 이 닉네임은 더 이상 보이지 않아요",nono:"이 닉네임은 쓸 수 없어요. 다른 닉네임을 써 주세요",flb:"신고",bk:"되돌리기",swp:"키패드 좌우 바꾸기",memo:"메모",clr:"모두 지우기",cls:"닫기",spc:"띄어쓰기. 두 번 누르면 줄 바꿈",bks:"한 글자 지우기",adb:"광고 보고 정답 보기",ads:"레벨 유지",kept:"레벨은 그대로예요. 새 문제에 도전해 보세요",adx:"광고를 표시하지 못했어요",priv:"개인정보처리방침",cons:"광고 동의 설정",mng:"이름 변경 및 기록 관리",you:"나",wipe:"레벨 1부터 다시 시작",wipeq:"레벨, 최고 기록, 개구리 장식, 랭킹 기록이 모두 지워져요. 되돌릴 수 없어요.",stay:"취소",zap:"지우고 다시 시작",four:"이제부터 계산 버튼이 4개예요",rank:"랭킹",wk:"이번 주",al:"전체 기간",st:"연속 성공",nick:"닉네임(12자까지)",join:"참가하기",edit:"변경하기",note:"실명은 쓰지 마세요. 참가하면 기록을 갱신할 때마다 자동으로 올라가요.",empty:"아직 기록이 없어요. 첫 기록을 남겨 보세요!",bad2:"랭킹을 불러오지 못했어요",first:"레벨 1을 클리어하면 참가할 수 있어요",err:"전송하지 못했어요. 잠시 후 다시 시도해 주세요",del:"랭킹에서 내 기록 지우기",gone:"지웠어요",best:'내 최고 기록',ttl:'개구리 최단 점프',lv:'레벨',cmb:n=>`연속 성공 ${n}회`,now:'현재 수',goal:'목표',cnt:(n,m)=>`${n}번 / 최소 ${m}번`,
-  undo:"한 번 되돌리기",reset:'다시 하기',give:'정답 보기',down:'레벨 −1',ends:"연속 성공 끊김",hi:"계산 버튼으로 점프해서 가장 적은 횟수로 꽃에 도착하면 레벨이 올라요",think:"천천히 생각하고 점프해도 괜찮아요",
+ ko:{name:'한국어',hwt:"게임 방법",hw2:"화면 설명",h1:"초록색 버튼을 누르면 개구리가 계산한 수로 점프해요",h2:"가장 적은 횟수로 꽃에 도착하면 레벨이 올라요",h3:"시간 제한은 없어요. 천천히 생각해도 괜찮아요",i1:"지금까지의 점프 횟수와 최소 횟수",i2:"첫 시도에 최소 횟수로 연속해서 푼 문제 수",i3:"사용하면 연속 성공이 끊겨요",i4:"보면 레벨이 1 내려가요",i5:"중간 계산을 적어 둘 수 있어요",i6:"연속 성공과 레벨을 다른 사람과 비교할 수 있어요",nxp:"다음",hgo:"시작하기",bkp:"이전",brk:n=>n?`연속 성공 ${n}회가 끊겨요`:`이 문제는 연속 성공에 포함되지 않아요`,flm:"닉네임 신고",flg:"이 닉네임 신고",flq:"‘***’ 닉네임을 신고할까요?",flo:"신고했어요. 이 닉네임은 더 이상 보이지 않아요",nono:"이 닉네임은 쓸 수 없어요. 다른 닉네임을 써 주세요",flb:"신고",bk:"되돌리기",swp:"키패드 좌우 바꾸기",memo:"메모",clr:"모두 지우기",cls:"닫기",spc:"띄어쓰기. 두 번 누르면 줄 바꿈",bks:"한 글자 지우기",adb:"광고 보고 정답 보기",ads:"레벨 유지",kept:"레벨은 그대로예요. 새 문제에 도전해 보세요",adx:"광고를 표시하지 못했어요",priv:"개인정보처리방침",cons:"광고 동의 설정",mng:"이름 변경 및 기록 관리",you:"나",wipe:"레벨 1부터 다시 시작",wipeq:"레벨, 최고 기록, 개구리 장식, 랭킹 기록이 모두 지워져요. 되돌릴 수 없어요.",stay:"취소",zap:"지우고 다시 시작",four:"이제부터 계산 버튼이 4개예요",rank:"랭킹",wk:"이번 주",al:"전체 기간",st:"연속 성공",nick:"닉네임(12자까지)",join:"참가하기",edit:"변경하기",note:"실명은 쓰지 마세요. 참가하면 기록을 갱신할 때마다 자동으로 올라가요.",empty:"아직 기록이 없어요. 첫 기록을 남겨 보세요!",bad2:"랭킹을 불러오지 못했어요",first:"레벨 1을 클리어하면 참가할 수 있어요",err:"전송하지 못했어요. 잠시 후 다시 시도해 주세요",del:"랭킹에서 내 기록 지우기",gone:"지웠어요",best:'내 최고 기록',ttl:'개구리 최단 점프',lv:'레벨',cmb:n=>`연속 성공 ${n}회`,now:'현재 수',goal:'목표',cnt:(n,m)=>`${n}번 / 최소 ${m}번`,
+  undo:"한 번 되돌리기",reset:'다시 하기',give:'정답 보기',hi:"계산 버튼으로 점프해서 가장 적은 횟수로 꽃에 도착하면 레벨이 올라요",think:"천천히 생각하고 점프해도 괜찮아요",
   div:(a,n)=>`${a} ÷ ${n}: 나누어떨어지지 않아요`,out:'0~999 밖으로는 점프할 수 없어요',none:'아직 점프하지 않았어요',sure:'정답을 보면 레벨이 내려가요',sure1:'정답을 볼까요? 레벨 1이라 내려가지 않아요',no:'직접 풀기',
   up:n=>`레벨 ${n} 달성!`,one:"첫 시도에 최단 성공",ok:'최단 성공',near:'도착! 하지만 최단은 아니에요',more:n=>`점프를 ${n}번 더 줄일 수 있어요`,gave:'정답을 봐서 레벨이 내려갔어요',gave1:'다음 문제는 직접 풀어 보세요',ans:"최단 경로",next:'다음 문제',retry:'다시 도전',
   share:'이미지로 공유',tip:'이미지를 길게 누르면 공유, 복사, 저장할 수 있어요',save:'이미지 저장',bad:'이미지를 만들지 못했어요',clear:n=>`레벨 ${n} 달성!`,ask:n=>`점프 ${n}번 만에 풀 수 있나요?`},
- 'zh-Hans':{name:'简体中文',flm:"举报昵称",flg:"举报这个昵称",flq:"要举报昵称“***”吗？",flo:"已举报。你不会再看到这个昵称",nono:"这个昵称不能使用，请换一个",flb:"举报",bk:"恢复",swp:"左右互换",memo:"草稿纸",clr:"全部清除",cls:"关闭",spc:"空格。按两次换行",bks:"删除一个字符",adb:"看广告解锁答案",ads:"等级不变",kept:"等级不变。接下来挑战新题吧",adx:"无法显示广告",priv:"隐私政策",cons:"广告同意设置",mng:"昵称与记录管理",you:"你",wipe:"从第1级重新开始",wipeq:"等级、个人最佳、青蛙的装饰和排行榜记录都会被删除，且无法恢复。",stay:"取消",zap:"删除并重新开始",four:"从这一级起，计算按钮增加到4个",rank:"排行榜",wk:"本周",al:"总榜",st:"连胜",nick:"昵称（最多12个字）",join:"加入排行榜",edit:"修改",note:"请不要使用真名。加入后，每次刷新纪录都会自动更新到排行榜。",empty:"还没有记录，来当第一个上榜的人吧！",bad2:"无法加载排行榜",first:"完成第1级即可加入排行榜",err:"发送失败，请稍后再试",del:"从排行榜删除我的记录",gone:"已删除",best:'个人最佳',ttl:'青蛙最少跳几步',lv:'等级',cmb:n=>`连胜 ${n}`,now:'当前',goal:'目标',cnt:(n,m)=>`${n}步 / 最少${m}步`,
-  undo:'撤销一步',reset:"重来",give:'查看答案',down:'等级 −1',ends:"连胜会中断",hi:"点计算按钮让青蛙跳，用最少步数跳到花上就能升级",think:"不着急，想好了再跳",
+ 'zh-Hans':{name:'简体中文',hwt:"玩法说明",hw2:"画面说明",h1:"点绿色按钮，青蛙就会跳到算出的数字",h2:"用最少的步数跳到花上，就能升级",h3:"没有时间限制，可以慢慢想",i1:"目前的步数和最少步数",i2:"一次就用最少步数解开的题，连续了多少道",i3:"使用后连胜会中断",i4:"查看后会降一级",i5:"可以记下中间的计算",i6:"和大家比一比连胜和等级",nxp:"下一页",hgo:"开始",bkp:"上一页",brk:n=>n?`${n} 连胜会中断`:`这一题不会计入连胜`,flm:"举报昵称",flg:"举报这个昵称",flq:"要举报昵称“***”吗？",flo:"已举报。你不会再看到这个昵称",nono:"这个昵称不能使用，请换一个",flb:"举报",bk:"恢复",swp:"左右互换",memo:"草稿纸",clr:"全部清除",cls:"关闭",spc:"空格。按两次换行",bks:"删除一个字符",adb:"看广告解锁答案",ads:"等级不变",kept:"等级不变。接下来挑战新题吧",adx:"无法显示广告",priv:"隐私政策",cons:"广告同意设置",mng:"昵称与记录管理",you:"你",wipe:"从第1级重新开始",wipeq:"等级、个人最佳、青蛙的装饰和排行榜记录都会被删除，且无法恢复。",stay:"取消",zap:"删除并重新开始",four:"从这一级起，计算按钮增加到4个",rank:"排行榜",wk:"本周",al:"总榜",st:"连胜",nick:"昵称（最多12个字）",join:"加入排行榜",edit:"修改",note:"请不要使用真名。加入后，每次刷新纪录都会自动更新到排行榜。",empty:"还没有记录，来当第一个上榜的人吧！",bad2:"无法加载排行榜",first:"完成第1级即可加入排行榜",err:"发送失败，请稍后再试",del:"从排行榜删除我的记录",gone:"已删除",best:'个人最佳',ttl:'青蛙最少跳几步',lv:'等级',cmb:n=>`连胜 ${n}`,now:'当前',goal:'目标',cnt:(n,m)=>`${n}步 / 最少${m}步`,
+  undo:'撤销一步',reset:"重来",give:'查看答案',hi:"点计算按钮让青蛙跳，用最少步数跳到花上就能升级",think:"不着急，想好了再跳",
   div:(a,n)=>`${a} 不能被 ${n} 整除，跳不了`,out:'只能在 0 到 999 之间跳跃',none:"还没开始跳呢",sure:'查看答案会降一级',sure1:'要查看答案吗？现在是 1 级，不会降级',no:"我再想想",
   up:n=>`升到 ${n} 级！`,one:"一次达成最少步数",ok:"达成最少步数",near:'到了！但不是最少步数',more:n=>`还可以少 ${n} 步`,gave:'看了答案，降一级',gave1:'下一题自己试试吧',ans:"最少步数的跳法",next:'下一题',retry:'再试一次',
   share:'分享图片',tip:'长按图片即可分享、复制或保存',save:'保存图片',bad:'无法生成图片',clear:n=>`达到 ${n} 级！`,ask:n=>`最少 ${n} 步，你能解开吗？`},
- 'zh-Hant':{name:'繁體中文',flm:"檢舉暱稱",flg:"檢舉這個暱稱",flq:"要檢舉暱稱「***」嗎？",flo:"已檢舉。你不會再看到這個暱稱",nono:"這個暱稱不能使用，請換一個",flb:"檢舉",bk:"復原",swp:"左右互換",memo:"計算紙",clr:"全部清除",cls:"關閉",spc:"空格。按兩次換行",bks:"刪除一個字元",adb:"看廣告解鎖答案",ads:"等級不變",kept:"等級不變。接下來挑戰新題吧",adx:"無法顯示廣告",priv:"隱私權政策",cons:"廣告同意設定",mng:"暱稱與紀錄管理",you:"你",wipe:"從第1級重新開始",wipeq:"等級、個人最佳、青蛙裝飾和排行榜紀錄都會被刪除，且無法復原。",stay:"取消",zap:"刪除並重新開始",four:"從這一級起，計算按鈕增加到4個",rank:"排行榜",wk:"本週",al:"總榜",st:"連勝",nick:"暱稱（最多12個字）",join:"加入排行榜",edit:"修改",note:"請不要使用真名。加入後，每次刷新紀錄都會自動更新到排行榜。",empty:"還沒有紀錄，來當第一個上榜的人吧！",bad2:"無法載入排行榜",first:"完成第1級即可加入排行榜",err:"傳送失敗，請稍後再試",del:"從排行榜刪除我的紀錄",gone:"已刪除",best:'個人最佳',ttl:'青蛙最少跳幾步',lv:'等級',cmb:n=>`連勝 ${n}`,now:'目前',goal:'目標',cnt:(n,m)=>`${n}步 / 最少${m}步`,
-  undo:'復原一步',reset:"重來",give:'查看答案',down:'等級 −1',ends:"連勝會中斷",hi:"點計算按鈕讓青蛙跳，用最少步數跳到花上就能升級",think:"不用急，想好了再跳",
+ 'zh-Hant':{name:'繁體中文',hwt:"玩法說明",hw2:"畫面說明",h1:"點綠色按鈕，青蛙就會跳到算出的數字",h2:"用最少的步數跳到花上，就能升級",h3:"沒有時間限制，可以慢慢想",i1:"目前的步數和最少步數",i2:"一次就用最少步數解開的題目，連續了幾題",i3:"使用後連勝會中斷",i4:"查看後會降一級",i5:"可以記下中間的計算",i6:"和大家比一比連勝和等級",nxp:"下一頁",hgo:"開始",bkp:"上一頁",brk:n=>n?`${n} 連勝會中斷`:`這一題不會計入連勝`,flm:"檢舉暱稱",flg:"檢舉這個暱稱",flq:"要檢舉暱稱「***」嗎？",flo:"已檢舉。你不會再看到這個暱稱",nono:"這個暱稱不能使用，請換一個",flb:"檢舉",bk:"復原",swp:"左右互換",memo:"計算紙",clr:"全部清除",cls:"關閉",spc:"空格。按兩次換行",bks:"刪除一個字元",adb:"看廣告解鎖答案",ads:"等級不變",kept:"等級不變。接下來挑戰新題吧",adx:"無法顯示廣告",priv:"隱私權政策",cons:"廣告同意設定",mng:"暱稱與紀錄管理",you:"你",wipe:"從第1級重新開始",wipeq:"等級、個人最佳、青蛙裝飾和排行榜紀錄都會被刪除，且無法復原。",stay:"取消",zap:"刪除並重新開始",four:"從這一級起，計算按鈕增加到4個",rank:"排行榜",wk:"本週",al:"總榜",st:"連勝",nick:"暱稱（最多12個字）",join:"加入排行榜",edit:"修改",note:"請不要使用真名。加入後，每次刷新紀錄都會自動更新到排行榜。",empty:"還沒有紀錄，來當第一個上榜的人吧！",bad2:"無法載入排行榜",first:"完成第1級即可加入排行榜",err:"傳送失敗，請稍後再試",del:"從排行榜刪除我的紀錄",gone:"已刪除",best:'個人最佳',ttl:'青蛙最少跳幾步',lv:'等級',cmb:n=>`連勝 ${n}`,now:'目前',goal:'目標',cnt:(n,m)=>`${n}步 / 最少${m}步`,
+  undo:'復原一步',reset:"重來",give:'查看答案',hi:"點計算按鈕讓青蛙跳，用最少步數跳到花上就能升級",think:"不用急，想好了再跳",
   div:(a,n)=>`${a} 不能被 ${n} 整除，沒辦法跳`,out:'只能在 0 到 999 之間跳躍',none:"還沒開始跳喔",sure:'查看答案會降一級',sure1:'要查看答案嗎？現在是 1 級，不會降級',no:"我再想想",
   up:n=>`升到 ${n} 級！`,one:"一次達成最少步數",ok:"達成最少步數",near:'到了！但不是最少步數',more:n=>`還可以少 ${n} 步`,gave:'看了答案，降一級',gave1:'下一題自己試試吧',ans:"最少步數的跳法",next:'下一題',retry:'再試一次',
   share:'分享圖片',tip:'長按圖片即可分享、複製或儲存',save:'儲存圖片',bad:'無法產生圖片',clear:n=>`達到 ${n} 級！`,ask:n=>`最少 ${n} 步，你能解開嗎？`}};
@@ -276,7 +292,7 @@ const T={
 const detect=()=>{for(const l of navigator.languages?.length?navigator.languages:[navigator.language||'en']){const k=/^zh/i.test(l)?(/hant|tw|hk|mo/i.test(l)?'zh-Hant':'zh-Hans'):l.slice(0,2).toLowerCase();if(T[k])return k}return 'en'};
 const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)'),KEY='frog-hops-site-1';
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
-const fresh=()=>({v:2,rule:2,pid:newId(),nick:'',run:null,bestRun:null,peak:null,sent:{},lang:detect(),pick:false,lv:1,skip:0,cmb:0,top:0,max:1,path:[],miss:false,free:false,end:''});
+const fresh=()=>({how:false,v:2,rule:2,pid:newId(),nick:'',run:null,bestRun:null,peak:null,sent:{},lang:detect(),pick:false,lv:1,skip:0,cmb:0,top:0,max:1,path:[],miss:false,free:false,end:''});
 let S=fresh(),P,armed=false;
 const t=()=>T[S.lang];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -311,7 +327,7 @@ function draw(){
  $('scene').setAttribute('aria-label',`${t().now} ${cur}, ${t().goal} ${P.g}`);
  $('cur').textContent=cur;$('goal').textContent=P.g;$('cnt').textContent=t().cnt(p.length-1,P.best);
  const n=party?S.lv:S.end==='up'?S.lv+1:S.end==='gave'?after1():S.lv;$('lv').textContent=`${t().lv} ${n}`;$('lv').className=n<S.lv?'dn':n>S.lv?'upp':'';$('cmb').textContent=t().cmb(S.cmb);
- S.max=Math.max(S.max||1,S.lv,n);$('rank').textContent=t().rank;$('best').textContent=`${t().best}: ${t().lv} ${S.max} · ${t().cmb(S.top)}`;
+ S.max=Math.max(S.max||1,S.lv,n);$('rank').textContent=t().rank;$('help').setAttribute('aria-label',t().hwt);$('best').textContent=`${t().best}: ${t().lv} ${S.max} · ${t().cmb(S.top)}`;
  dress(S.max);
  $('trail').innerHTML=p.length>1?show(S.path):'';
  pad();
@@ -326,15 +342,13 @@ function view(){
  sky();
  const L=t();document.documentElement.lang=S.lang;
  $('ttl').textContent=L.ttl;document.title=L.ttl;$('lang').value=S.lang;$('l1').textContent=L.now;$('l2').textContent=L.goal;
- $('undo').innerHTML=`${L.undo}<small>${L.ends}</small>`;$('reset').innerHTML=`${L.reset}<small>${L.ends}</small>`;$('give').innerHTML=L.give+(S.lv>1?`<small>${L.down}</small>`:'');
+ for(const k of['undo','reset','give'])$(k).textContent=L[k];
  $('ops').className=P.ops.length>3?'four':'';$('ops').innerHTML=P.ops.map((o,i)=>`<button id="op${i}">${o[0]}${o[1]}</button>`).join('');
  P.ops.forEach((o,i)=>$('op'+i).onclick=()=>press(o));
  words();draw();say(S.memoOn&&!S.end&&!armed?'':S.lv===1?L.hi:S.lv===35?L.four:L.think);
  for(const i of['ops','msg','sub','trail'])$(i).hidden=!!S.end;
- $('ask').hidden=!armed;if(armed)$('sub').hidden=true;
- $('q').innerHTML=S.lv>1?L.sure+step(S.lv,S.lv-1):L.sure1;$('no').textContent=L.no;$('yes').textContent=L.give;
  $('done').hidden=!S.end;
- if(armed)offer();
+ warn();
  if(S.end){
   const near=S.end==='near',gave=S.end==='gave';
   $('pt').textContent=near?L.near:gave?L.ans:L.up(S.lv+1);
@@ -376,7 +390,7 @@ $('paper').onclick=e=>{
 addEventListener('resize',()=>{if(!$('memo').hidden)caret()});document.fonts.ready.then(()=>{if(!$('memo').hidden)caret()});
 const forget=()=>{clearTimeout(goneT);gone=''};
 function pad(){
- const free=!S.end&&!armed,on=free&&!!S.memoOn;
+ const free=!S.end,on=free&&!!S.memoOn;
  document.querySelector('main').classList.toggle('memo',on);$('memo').hidden=!on;$('note1').hidden=!free||on;$('mb').className=S.memoL?'left':'';$('mclr').textContent=gone?t().bk:t().clr;
  $('tx').textContent=(S.memo||'')+'\u200b';if(on)caret();
 }
@@ -399,7 +413,7 @@ function words(){
 }
 $('keys').onclick=e=>{const b=e.target.closest('button');if(b)jot(b.dataset.k)};
 $('note1').onclick=()=>{S.memoOn=true;say('');pad();save();$('paper').focus({preventScroll:true});scrollTo(0,0)};
-$('mcls').onclick=()=>{S.memoOn=false;pad();save();$('note1').focus({preventScroll:true})};
+$('mcls').onclick=e=>{S.memoOn=false;pad();save();if(!e.detail)$('note1').focus({preventScroll:true})};
 // 押し間違えても、5秒間は同じボタンで戻せる
 $('mclr').onclick=()=>{
  pos=1e9;
@@ -410,12 +424,12 @@ $('mswp').onclick=()=>{S.memoL=!S.memoL;pad();save()};
 // 押したボタンに焦点が残ると、キーボードの空白で誤って跳ぶ。メモ中は焦点を移さない
 $('play').addEventListener('mousedown',e=>{if(!$('memo').hidden&&e.target.closest('button'))e.preventDefault()});
 addEventListener('keydown',e=>{
- if($('memo').hidden||$('board').open||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+ if($('memo').hidden||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
  const k=/^[0-9]$/.test(e.key)?e.key:e.key==='Backspace'?'del':(e.key===' '||e.key==='Enter')&&!e.target.closest?.('button')?e.key===' '?' ':'\n':'';
  if(k){e.preventDefault();return jot(k)}
  const m={ArrowLeft:-1,ArrowRight:1,Home:-1e9,End:1e9}[e.key];if(m){e.preventDefault();pos+=m;caret()}
 });
-function close(){armed=false;$('ask').hidden=true;$('sub').hidden=false;pad()}
+function close(){armed=false;warn()}
 let shot=null,party=false,timer=0;
 let after=null;
 // 5の倍数のレベルだけの全画面のお祝い。約3秒で閉じ、触ればすぐ閉じる
@@ -521,9 +535,38 @@ function press(o){
 }
 function restart(){const a=last();S.path=[{n:P.s}];S.end='';view();hop(a,P.s)}
 $('fest').onclick=shut;
-$('undo').onclick=()=>{if(S.path.length<2)return say(t().none);const a=S.path.pop().n;slip();draw();say('');hop(a,last());save()};
-$('reset').onclick=()=>{if(S.path.length<2)return say(t().none);slip();restart()};
-$('give').onclick=()=>{armed=true;pad();offer();$('sub').hidden=true;$('ask').hidden=false;$('q').focus({preventScroll:true});$('ask').scrollIntoView({block:'nearest'})};
+// 押したときの注意。armed は、いま確かめている操作（undo・reset・give）
+function warn(){
+ const e=$('ask'),L=t();if(!armed){if(e.open)e.close();return}
+ const give=armed==='give';
+ $('qt').textContent=L[armed];$('q').innerHTML=give?S.lv>1?L.sure+step(S.lv,S.lv-1):L.sure1:L.brk(S.cmb);
+ $('q2').textContent=give&&!S.miss&&S.cmb?L.brk(S.cmb):'';$('q2').hidden=!$('q2').textContent;
+ $('no').textContent=give?L.no:L.stay;$('yes').textContent=L[armed];
+ $('ad').hidden=true;if(give)offer();
+ if(!e.open)e.showModal();
+}
+const act={
+ undo(){close();const a=S.path.pop().n;slip();draw();say('');hop(a,last());save()},
+ reset(){close();slip();restart()},
+ give(){armed=false;slip();finish('gave')}
+};
+// 一発連続がもう途切れている問題では、失うものがないので確かめずに動かす
+for(const k of['undo','reset'])$(k).onclick=()=>{if(S.path.length<2)return say(t().none);if(S.miss)return act[k]();armed=k;warn()};
+$('give').onclick=()=>{armed='give';warn()};
+// 遊び方。初めて開いたときに出し、あとは「?」からいつでも見られる
+let page=1;
+function how(n){
+ page=n;const L=t(),e=$('how'),b=(x,c='')=>`<b class="${c}">${x}</b>`,row=(a,x)=>`<div><dt>${a}</dt><dd>${x}</dd></div>`;
+ $('ht').textContent=n===1?L.hwt:L.hw2;$('p1').hidden=n!==1;$('p2').hidden=n!==2;
+ $('p1').querySelector('ol').innerHTML=[L.h1,L.h2,L.h3].map(x=>`<li><span>${x}</span></li>`).join('');
+ $('p2').querySelector('dl').innerHTML=row(b(L.cnt(2,4)),L.i1)+row(b(L.cmb(5),'w'),L.i2)+row(b(L.undo)+b(L.reset),L.i3)+row(b(L.give),L.i4)+row(b(L.memo,'n'),L.i5)+row(b(L.rank,'y'),L.i6);
+ $('hb').hidden=n===1;$('hb').textContent=L.bkp;$('hn').textContent=n===1?L.nxp:S.how?L.cls:L.hgo;
+ if(!e.open)e.showModal();e.scrollTop=0;$('ht').focus({preventScroll:true});
+}
+$('help').onclick=()=>how(1);$('hb').onclick=()=>how(1);$('hn').onclick=()=>page===1?how(2):$('how').close();
+$('how').onclose=()=>{S.how=true;save()};
+$('ask').onclose=()=>{armed=false};
+$('ask').onclick=e=>{if(e.target===$('ask'))close()};
 // 広告は、本人が選んだときだけ。見終えたら答えを出し、レベルは下げない（連続は途切れる）
 const offer=()=>{$('ad').hidden=!(APP?.adReady()&&S.lv>1);$('ad').innerHTML=`${t().adb}<small>${t().ads}</small>`};
 $('ad').onclick=async()=>{
@@ -535,8 +578,8 @@ $('ad').onclick=async()=>{
  if(!ok)return offer();
  armed=false;slip();S.free=true;finish('gave');
 };
-$('no').onclick=()=>{close();$('give').focus({preventScroll:true})};
-$('yes').onclick=()=>{armed=false;slip();finish('gave')};
+$('no').onclick=close;
+$('yes').onclick=()=>act[armed]?.();
 $('next').onclick=()=>{
  if(S.end==='up'&&(S.lv+1)%5===0)APP?.milestone();
  if(S.end==='near')restart();
@@ -661,7 +704,7 @@ $('zap').onclick=async()=>{
  $('zap').disabled=true;$('werr').textContent='';
  try{
   if(S.nick){await busy.catch(()=>{});await post({del:true})}
-  const {lang,pick,memoL,mute}=S;S={...fresh(),lang,pick,memoL,mute};myTag='';setTag();$('board').close();open();scrollTo(0,0);
+  const {lang,pick,memoL,mute}=S;S={...fresh(),lang,pick,memoL,mute,how:true};myTag='';setTag();$('board').close();open();scrollTo(0,0);
  }catch{$('werr').textContent=t().err}
  $('zap').disabled=false;
 };
@@ -682,11 +725,12 @@ $('join').onsubmit=async e=>{
 $('gone').onclick=async()=>{try{await post({del:true});S.nick='';S.sent={};save();form();$('err').textContent=t().gone;load(true)}catch{$('err').textContent=t().err}};
 {
  let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
- if(d?.v===2&&d.lv>0&&T[d.lang]&&d.path?.length&&/^[0-9a-f]{32}$/.test(d.pid)){S=d;if(!S.pick)S.lang=detect();
+ if(d?.v===2&&d.lv>0&&T[d.lang]&&d.path?.length&&/^[0-9a-f]{32}$/.test(d.pid)){S=d;if(!S.pick)S.lang=detect();S.how??=true;
   // 出題の決まりが変わる前の続き。上がった・下がった分は反映して、新しい問題から始める
   const old=S.rule!==2;if(old){S.rule=2;if(S.end==='up')S.lv++;if(S.end==='gave'){S.lv=after1();S.skip++}}
   P=make(S.lv,S.skip,seedOf(S.pid));if(!old&&S.path[0].n===P.s)view();else open()}
  else open();
+ if(!S.how)how(1)
 }
 setTag();pull().catch(()=>{});
 </script>
