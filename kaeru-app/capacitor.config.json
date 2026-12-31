@@ -1,0 +1,7 @@
+{
+  "appId": "com.smartandsmooth.kaeru",
+  "appName": "Frog Fewest Hops",
+  "webDir": "www",
+  "backgroundColor": "#0b5563",
+  "plugins": { "SystemBars": { "insetsHandling": "css", "style": "LIGHT" } }
+}
