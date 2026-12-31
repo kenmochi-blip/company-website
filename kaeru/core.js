@@ -32,7 +32,12 @@ export function seedOf(pid) {
   for (const c of pid) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return h >>> 0;
 }
-export function make(lv, skip, seed) {
+// 最短の手数。5レベルごと（全画面のお祝いの節目）に1手増える
+// レベル35からは計算ボタンが4つ。選択肢が増えるぶん手数はいったん減らし、また5レベルごとに伸ばす
+const steps = lv => lv < 35 ? [2 + Math.floor(lv / 5), false] : [Math.min(8, 6 + Math.floor((lv - 35) / 5)), true];
+// 2026-12-31 より前の決まり。それまでに解いた記録を認めるためだけに残している
+const stepsV1 = lv => lv < 26 ? [Math.min(8, 2 + Math.floor((lv - 1) / 4)), false] : [Math.min(8, 6 + Math.floor((lv - 26) / 8)), true];
+export function make(lv, skip, seed, rule = steps) {
   let a = (seed + lv * 7919 + skip * 104729) | 0;
   const rnd = () => {
     a = a + 0x6D2B79F5 | 0;
@@ -41,9 +46,8 @@ export function make(lv, skip, seed) {
     return ((x ^ x >>> 14) >>> 0) / 4294967296;
   };
   const int = (l, h) => l + Math.floor(rnd() * (h - l + 1));
-  // レベル26からは計算ボタンが4つ。選択肢が増えるぶん手数はいったん減らし、また伸ばす。50からは足す・引く数も大きくなる
-  const four = lv > 25, big = lv >= 50 ? 15 : 9;
-  const want = four ? Math.min(8, 6 + Math.floor((lv - 26) / 8)) : Math.min(8, 2 + Math.floor((lv - 1) / 4)), cap = Math.min(300, 40 + lv * 8);
+  // 50からは足す・引く数も大きくなる
+  const [want, four] = rule(lv), big = lv >= 50 ? 15 : 9, cap = Math.min(300, 40 + lv * 8);
   for (let k = 0; ; k++) {
     const d = Math.max(2, want - Math.floor(k / 400));
     const ops = [['+', int(2, big)], ['−', int(2, big)], [lv > 4 && rnd() < .35 ? '÷' : '×', int(2, 3)]];
@@ -61,11 +65,13 @@ export function make(lv, skip, seed) {
 // moves は押したボタンの番号（例 "2201"）。最短で目標に着いていれば true
 export function solved(lv, skip, seed, moves) {
   if (typeof moves !== 'string' || !/^[0-3]{2,8}$/.test(moves)) return false;
-  const q = make(lv, skip, seed);
-  if (moves.length !== q.best) return false;
-  let v = q.s;
-  for (const c of moves) { v = q.ops[+c] ? calc(v, q.ops[+c]) : null; if (v === null) return false; }
-  return v === q.g;
+  return [steps, stepsV1].some(rule => {
+    const q = make(lv, skip, seed, rule);
+    if (moves.length !== q.best) return false;
+    let v = q.s;
+    for (const c of moves) { v = q.ops[+c] ? calc(v, q.ops[+c]) : null; if (v === null) return false; }
+    return v === q.g;
+  });
 }
 // 今週の月曜日（UTC）
 export const week = (now = Date.now()) => new Date(now - (new Date(now).getUTCDay() + 6) % 7 * 864e5).toISOString().slice(0, 10);

@@ -166,7 +166,7 @@ h1{font-size:clamp(16px,4.9vw,20px);line-height:1.2;margin:0;font-weight:800}
 <button id="fest" hidden><span id="rays"></span><span id="medal"><small id="fl"></small><b id="fn"></b></span><svg viewBox="-34 -48 68 52" aria-hidden="true"><use href="#face"/></svg><span id="cheer"></span><span id="rain"></span></button>
 </main>
 <script type="module">
-import { calc, make, seedOf, week } from './core.js';
+import { calc, make, seedOf, week } from './core.js?2';
 // 言語を足すときは、この表に1つ加えるだけでよい
 const T={
  ja:{name:'日本語',you:"あなた",wipe:"レベル1から始め直す",wipeq:"レベル、自己ベスト、かえるの飾り、ランキングの記録がすべて消えます。元には戻せません。",stay:"やめておく",zap:"消して始め直す",four:"ここからは計算ボタンが4つになります",rank:"ランキング",wk:"今週",al:"全期間",st:"一発連続",nick:"ニックネーム（12文字まで）",join:"参加する",edit:"変更する",note:"本名は書かないでください。参加後は、記録を更新するたびに自動で載ります。",empty:"まだ記録がありません。最初の1人になろう！",bad2:"ランキングを読み込めませんでした",first:"レベル1を解くと参加できます",err:"送信できませんでした。少し待ってもう一度お試しください",del:"ランキングから自分の記録を消す",gone:"消しました",best:'自己ベスト',ttl:'かえるの最短ジャンプ',lv:'レベル',cmb:n=>`一発連続 ${n}`,now:'いまの数',goal:'目標',cnt:(n,m)=>`${n}手 / 最短${m}手`,
@@ -218,7 +218,7 @@ const T={
 const detect=()=>{for(const l of navigator.languages?.length?navigator.languages:[navigator.language||'en']){const k=/^zh/i.test(l)?(/hant|tw|hk|mo/i.test(l)?'zh-Hant':'zh-Hans'):l.slice(0,2).toLowerCase();if(T[k])return k}return 'en'};
 const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)'),KEY='frog-hops-site-1';
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
-const fresh=()=>({v:2,pid:newId(),nick:'',run:null,bestRun:null,peak:null,sent:{},lang:detect(),pick:false,lv:1,skip:0,cmb:0,top:0,max:1,path:[],miss:false,end:''});
+const fresh=()=>({v:2,rule:2,pid:newId(),nick:'',run:null,bestRun:null,peak:null,sent:{},lang:detect(),pick:false,lv:1,skip:0,cmb:0,top:0,max:1,path:[],miss:false,end:''});
 let S=fresh(),P,armed=false;
 const t=()=>T[S.lang];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -268,7 +268,7 @@ function view(){
  $('undo').innerHTML=`${L.undo}<small>${L.ends}</small>`;$('reset').innerHTML=`${L.reset}<small>${L.ends}</small>`;$('give').innerHTML=L.give+(S.lv>1?`<small>${L.down}</small>`:'');
  $('ops').className=P.ops.length>3?'four':'';$('ops').innerHTML=P.ops.map((o,i)=>`<button id="op${i}">${o[0]}${o[1]}</button>`).join('');
  P.ops.forEach((o,i)=>$('op'+i).onclick=()=>press(o));
- draw();say(S.lv===1?L.hi:S.lv===26?L.four:L.think);
+ draw();say(S.lv===1?L.hi:S.lv===35?L.four:L.think);
  for(const i of['ops','msg','sub','trail'])$(i).hidden=!!S.end;
  $('ask').hidden=!armed;if(armed)$('sub').hidden=true;
  $('q').innerHTML=S.lv>1?L.sure+step(S.lv,S.lv-1):L.sure1;$('no').textContent=L.no;$('yes').textContent=L.give;
@@ -479,7 +479,10 @@ $('join').onsubmit=async e=>{
 $('gone').onclick=async()=>{try{await post({del:true});S.nick='';S.sent={};save();form();$('err').textContent=t().gone;load(true)}catch{$('err').textContent=t().err}};
 {
  let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
- if(d?.v===2&&d.lv>0&&T[d.lang]&&d.path?.length&&/^[0-9a-f]{32}$/.test(d.pid)){S=d;if(!S.pick)S.lang=detect();P=make(S.lv,S.skip,seedOf(S.pid));if(S.path[0].n===P.s)view();else open()}
+ if(d?.v===2&&d.lv>0&&T[d.lang]&&d.path?.length&&/^[0-9a-f]{32}$/.test(d.pid)){S=d;if(!S.pick)S.lang=detect();
+  // 出題の決まりが変わる前の続き。上がった・下がった分は反映して、新しい問題から始める
+  const old=S.rule!==2;if(old){S.rule=2;if(S.end==='up')S.lv++;if(S.end==='gave'){S.lv=Math.max(1,S.lv-1);S.skip++}}
+  P=make(S.lv,S.skip,seedOf(S.pid));if(!old&&S.path[0].n===P.s)view();else open()}
  else open();
 }
 setTag();pull().catch(()=>{});
