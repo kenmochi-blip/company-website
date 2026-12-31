@@ -2,8 +2,8 @@
 // 一覧は名前順に返るので、良い記録ほど小さい数字にしておけば、先頭から読むだけで順位表になる。
 import { createHash } from 'node:crypto';
 export const headers = {
-  'Access-Control-Allow-Origin': 'https://smartandsmooth.com',
-  'Vary': 'Origin',
+  // 公開の順位表で、Cookieも使わないため、サイトとアプリの両方から読めるようにしている
+  'Access-Control-Allow-Origin': '*',
   'X-Content-Type-Options': 'nosniff',
 };
 export const tagOf = pid => createHash('sha256').update(pid).digest('hex').slice(0, 16);
