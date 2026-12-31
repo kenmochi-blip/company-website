@@ -213,7 +213,7 @@ h1{font-size:clamp(16px,4.9vw,20px);line-height:1.2;margin:0;font-weight:800}
 <div id="tabs"><button data-b="week"></button><button data-b="all"></button><button data-b="level"></button></div>
 <ol id="list" tabindex="0"></ol><div id="me" hidden></div>
 <button id="more" aria-expanded="false" aria-controls="join zero"></button><form id="join"><label for="nick" id="nl"></label><input id="nick" maxlength="12" autocomplete="off"><button id="send"></button><p id="err" role="alert"></p><p id="note"></p><button id="gone" type="button"></button></form>
-<div id="zero"><div id="legal" hidden><button id="priv"></button><button id="cons" hidden></button></div><button id="wipe"></button><div id="sure" hidden><p id="wq" tabindex="-1"></p><button id="stay"></button><button id="zap"></button><p id="werr" role="alert"></p></div></div></dialog>
+<div id="zero"><div id="legal"><button id="priv"></button><button id="cons" hidden></button></div><button id="wipe"></button><div id="sure" hidden><p id="wq" tabindex="-1"></p><button id="stay"></button><button id="zap"></button><p id="werr" role="alert"></p></div></div></dialog>
 <button id="fest" hidden><span id="rays"></span><span id="medal"><small id="fl"></small><b id="fn"></b></span><svg viewBox="-34 -48 68 52" aria-hidden="true"><use href="#face"/></svg><span id="cheer"></span><span id="rain"></span></button>
 </main>
 <script type="module">
@@ -642,7 +642,7 @@ async function load(now){
 // 参加した人には順位表を広く見せ、名前の欄はたたんでおく。まだの人には参加の欄だけ見せる
 function fold(on){$('more').setAttribute('aria-expanded',on);$('more').hidden=!S.nick;$('join').hidden=$('zero').hidden=!on&&!!S.nick;if(!on)ask(false)}
 $('more').onclick=()=>{const on=$('more').getAttribute('aria-expanded')!=='true';fold(on);if(on)$('zero').scrollIntoView({block:'end'})};
-function form(){$('more').textContent=t().mng;fold(false);const L=t();$('bt').textContent=L.rank;$('nl').textContent=L.nick;$('nick').value=S.nick;$('send').textContent=S.nick?L.edit:L.join;$('note').textContent=L.note;$('err').textContent='';$('gone').textContent=L.del;$('wipe').textContent=L.wipe;$('legal').hidden=!APP;$('priv').textContent=L.priv;$('cons').textContent=L.cons;$('cons').hidden=!APP?.consentNeeded();$('wq').textContent=L.wipeq;$('stay').textContent=L.stay;$('zap').textContent=L.zap;$('werr').textContent='';ask(false);$('gone').hidden=!S.nick;
+function form(){$('more').textContent=t().mng;fold(false);const L=t();$('bt').textContent=L.rank;$('nl').textContent=L.nick;$('nick').value=S.nick;$('send').textContent=S.nick?L.edit:L.join;$('note').textContent=L.note;$('err').textContent='';$('gone').textContent=L.del;$('wipe').textContent=L.wipe;$('priv').textContent=L.priv;$('cons').textContent=L.cons;$('cons').hidden=!APP?.consentNeeded();$('wq').textContent=L.wipeq;$('stay').textContent=L.stay;$('zap').textContent=L.zap;$('werr').textContent='';ask(false);$('gone').hidden=!S.nick;
  const [a,b,c]=$('tabs').children;for(const [e,x,y] of [[a,L.wk,L.st],[b,L.al,L.st],[c,L.lv,L.al]]){const s=document.createElement('small');s.textContent=y;e.replaceChildren(x,s)}}
 $('rank').onclick=()=>{asking=false;form();find=true;$('board').showModal();load();report()};
 const ask=on=>{$('sure').hidden=!on;$('wipe').hidden=on};
@@ -657,7 +657,7 @@ $('zap').onclick=async()=>{
  }catch{$('werr').textContent=t().err}
  $('zap').disabled=false;
 };
-$('priv').onclick=()=>APP.open('https://smartandsmooth.com/kaeru/privacy/');
+$('priv').onclick=()=>{const u='https://smartandsmooth.com/kaeru/privacy/#'+(S.lang==='ja'?'ja':'en');APP?APP.open(u):window.open(u,'_blank','noopener')};
 $('cons').onclick=()=>APP.consent();
 $('shut').onclick=()=>$('board').close();
 $('board').onclick=e=>{if(e.target===$('board'))$('board').close()};
