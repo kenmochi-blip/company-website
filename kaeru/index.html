@@ -22,7 +22,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--deep);color:#fff;font:500 16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
-main{max-width:560px;min-height:100%;margin:auto;display:flex;flex-direction:column}
+main{--w:min(100vw,560px);max-width:560px;min-height:100%;margin:auto;display:flex;flex-direction:column}
 button{font:inherit;font-weight:800;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
@@ -32,14 +32,17 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <body>
 <main>
 <style>
-header{background:#bdeef0;color:var(--ink);padding:calc(14px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 16px 8px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+/* 時計や操作バーに隠れる幅。アプリでは画面がその裏まで広がる */
+:root{--st:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sb:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+header{background:#bdeef0;color:var(--ink);padding:calc(14px + var(--st)) 16px 8px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 h1{font-size:clamp(16px,4.9vw,20px);line-height:1.2;margin:0;font-weight:800}
 #lang{background:#fff;color:var(--ink);border-radius:22px;border:0;min-height:44px;padding:0 10px;font-family:inherit;font-size:16px;font-weight:800;max-width:140px}
 #lang:focus-visible{outline:3px solid var(--ink)}
 #bar{position:absolute;left:16px;top:12px;display:flex;gap:8px}
 #bar b{border-radius:18px;padding:5px 14px;font-weight:800;font-size:15px;background:#fff;color:var(--ink)}
 #bar #lv{background:var(--ink);color:#fff;font-size:18px}
-#pond{position:relative}
+/* 画面に収まらないときは池が縮む。先に下の水面、次に空を切り、かえるは必ず残す */
+#pond{position:relative;overflow:hidden;flex:1000 1 0;min-height:calc(var(--w)*.394);max-height:calc(var(--w)*.6556)}
 #lv{transform-origin:20% 50%;z-index:2}
 .pt{position:absolute;pointer-events:none;width:14px;height:20px;margin:-10px -7px;border-radius:80% 10% 80% 30%;z-index:1}
 .ring{position:absolute;pointer-events:none;border:4px solid var(--sun);border-radius:40px}
@@ -49,7 +52,7 @@ h1{font-size:clamp(16px,4.9vw,20px);line-height:1.2;margin:0;font-weight:800}
 </style>
 <header><h1 id="ttl"></h1><select id="lang" aria-label="Language"></select></header>
 <style>
-#scene{display:block;width:100%;height:auto;background:#bdeef0}
+#scene{position:absolute;left:0;bottom:max(var(--w)*-.078,100% - var(--w)*.6556);display:block;width:100%;height:auto;background:#bdeef0}
 /* 雲はとてもゆっくり。電池のため、なめらかさは控えめにする */
 .cl{animation:drift 170s steps(1000) infinite}#cl1{animation-delay:-114s}#cl2{animation:drift2 230s steps(1000) infinite;animation-delay:-78s}
 @keyframes drift{from{transform:translateX(-380px)}to{transform:translateX(200px)}}
@@ -76,7 +79,7 @@ h1{font-size:clamp(16px,4.9vw,20px);line-height:1.2;margin:0;font-weight:800}
 <g id="frog"><g id="face"><g id="cape"></g><path d="M-15 2Q-23-3-17-10Q-10-9-9 0Z" fill="#4c9a3c"/><path d="M15 2Q23-3 17-10Q10-9 9 0Z" fill="#4c9a3c"/><ellipse cy="-9" rx="15" ry="12" fill="#7cc642"/><ellipse cy="-5" rx="10" ry="7" fill="#dff3b4"/><circle cx="-8" cy="-21" r="6.5" fill="#7cc642"/><circle cx="8" cy="-21" r="6.5" fill="#7cc642"/><circle cx="-8" cy="-21.500" r="4.200" fill="#fff"/><circle cx="8" cy="-21.500" r="4.200" fill="#fff"/><circle cx="-7" cy="-21" r="2.300" fill="#06343d"/><circle cx="9" cy="-21" r="2.300" fill="#06343d"/><path d="M-7-11Q0-6 7-11" fill="none" stroke="#2f6b22" stroke-width="1.800" stroke-linecap="round"/><circle cx="-11" cy="-11" r="2" fill="#ff9fc0"/><circle cx="11" cy="-11" r="2" fill="#ff9fc0"/><g id="hat"></g></g></g>
 </svg><div id="bar"><b id="lv"></b><b id="cmb"></b></div></div>
 <style>
-#play{flex:1;padding:14px 16px max(20px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));display:flex;flex-direction:column;gap:12px}
+#play{flex:1 0 auto;padding:14px 16px max(20px,var(--sb));display:flex;flex-direction:column;gap:12px}
 #now{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center}
 #now small{display:block;font-size:14px;color:#c4eef0}
 #now b{font-size:46px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}
@@ -105,7 +108,7 @@ h1{font-size:clamp(16px,4.9vw,20px);line-height:1.2;margin:0;font-weight:800}
 .way{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:4px 6px;font-weight:800;font-size:18px;line-height:1.2}
 .way i{font-style:normal;display:grid;justify-items:center;font-size:16px}
 .way small{font-size:14px;background:var(--leaf);color:#123a08;border-radius:8px;padding:1px 7px}
-#trail{min-height:44px}
+#trail{min-height:44px;margin-top:auto}#trail:empty{display:none}#trail:not(:empty):not([hidden])~#best{display:none}
 #done button{min-height:54px;border-radius:18px;font-size:17px;background:var(--pink);color:#3d0619}
 #done button.b{background:#e0f4f3;color:var(--ink)}
 :lang(ko){word-break:keep-all}
@@ -128,14 +131,13 @@ h1{font-size:clamp(16px,4.9vw,20px);line-height:1.2;margin:0;font-weight:800}
 #keys button:active{background:#b9dbe0}#keys svg{display:block;margin:auto}
 #memo button:focus-visible{outline-color:var(--ink);outline-offset:-3px}
 /* メモを開いている間は池を縮める。キーは縦長にせず（56pxまで）、余った高さは池に返す */
-.memo{--w:min(100vw,560px);--p:.394;--c:395px;--h:100vh;--k:clamp(41px,calc((var(--h) - var(--w)*var(--p) - var(--c))/4),56px);padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))}
+.memo{--p:.394;--c:395px;--h:100vh;--k:clamp(41px,calc((var(--h) - var(--w)*var(--p) - var(--c) - var(--st) - max(0px,var(--sb) - 10px))/4),56px);padding-top:var(--st)}
 @supports (height:100dvh){.memo{--h:100dvh}}
 .memo header,.memo #trail,.memo #best,.memo #rank{display:none}
-.memo #pond{flex:1000 1 0;overflow:hidden;min-height:calc(var(--w)*var(--p));max-height:calc(var(--w)*.578)}.memo #scene{position:absolute;left:0;bottom:calc(var(--w)*-.078)}
-.memo #play{flex:1 0 auto}
+.memo #pond{min-height:calc(var(--w)*var(--p));max-height:calc(var(--w)*.578)}.memo #scene{position:absolute;left:0;bottom:calc(var(--w)*-.078)}
 .memo #msg{min-height:23px;margin:0}.memo #sub small{display:none}.memo #sub button{min-height:44px}
 @media (max-width:370px){#mh{padding-left:12px;gap:5px}#mh button{padding:0 8px;font-size:13px}#mswp{width:42px}}
-@media (max-height:740px){.memo{--c:336px}.memo #play{gap:8px;padding-top:8px;padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}.memo #now b{font-size:38px}.memo #ops button{height:56px}}
+@media (max-height:740px){.memo{--c:336px}.memo #play{gap:8px;padding-top:8px;padding-bottom:max(10px,var(--sb))}.memo #now b{font-size:38px}.memo #ops button{height:56px}}
 @media (max-height:640px){.memo{--p:.311}.memo #bar b,.memo #bar #lv{font-size:14px;padding:2px 10px}.memo #bar{top:6px}}
 @media (max-height:600px){.memo{--c:316px}.memo #play{gap:6px}.memo #ops button{height:46px}}
 </style>
@@ -153,7 +155,7 @@ h1{font-size:clamp(16px,4.9vw,20px);line-height:1.2;margin:0;font-weight:800}
 </section>
 <style>
 #rank{min-height:52px;border-radius:16px;background:#083f4a;color:var(--sun);font-size:16px}
-#board{border:0;padding:0;width:min(520px,100vw - 24px);height:min(94dvh,860px);max-height:none;border-radius:24px;overflow-y:auto;background:#fff;color:var(--ink)}
+#board{border:0;padding:0;width:min(520px,100vw - 24px);--t:max(3dvh,var(--st) + 10px);--b:max(3dvh,var(--sb) + 10px);inset-block:var(--t) var(--b);height:min(100dvh - var(--t) - var(--b),860px);max-height:none;border-radius:24px;overflow-y:auto;background:#fff;color:var(--ink)}
 #board[open]{display:flex;flex-direction:column}
 #board>*{flex:none}
 #board::backdrop{background:rgba(3,30,36,.75)}
@@ -197,7 +199,7 @@ h1{font-size:clamp(16px,4.9vw,20px);line-height:1.2;margin:0;font-weight:800}
 #sure button{min-height:52px;border-radius:14px;background:var(--leaf);color:#123a08;font-size:15px;padding:4px 8px}
 #sure #zap{background:#ffd3e0;color:#3d0619}
 #sure #werr{color:#9c1b48}
-#best{margin:auto 0 0;text-align:center;font-size:14px;color:#c4eef0}
+#best{margin:auto 0 0;min-height:44px;display:grid;place-items:center;text-align:center;font-size:14px;color:#c4eef0}
 #fest{position:fixed;inset:0;z-index:9;width:100%;padding:0;overflow:hidden;background:#083f4a;color:#fff;display:grid;place-items:center;align-content:center;gap:18px}
 #rays{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax;background:repeating-conic-gradient(#0f6673 0 10deg,#083f4a 10deg 20deg);animation:spin 24s linear infinite}
 #medal{position:relative;width:min(64vw,270px);aspect-ratio:1;border-radius:50%;background:var(--sun);border:12px solid #fff1b8;outline:8px solid #e0a51c;color:#5b3a00;display:grid;place-items:center;align-content:center;animation:stamp .7s cubic-bezier(.2,1.5,.4,1) both}
@@ -208,6 +210,9 @@ h1{font-size:clamp(16px,4.9vw,20px);line-height:1.2;margin:0;font-weight:800}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes stamp{0%{transform:scale(3) rotate(-25deg);opacity:0}60%{opacity:1}100%{transform:none}}
 @keyframes fall{to{transform:translate(30px,115vh) rotate(600deg)}}
+/* 縦の短い画面では、間隔とボタンを少し詰めて1画面に収める */
+@media (max-height:780px){main:not(.memo) #play{gap:8px;padding-top:8px;padding-bottom:max(10px,var(--sb))}main:not(.memo) #now b{font-size:38px}main:not(.memo) #ops button{height:58px}#msg{margin:0}#sub button{min-height:48px;padding-block:3px}#note1,#rank{min-height:46px}#best,#trail{min-height:32px}}
+@media (max-height:680px){header{padding-bottom:4px;padding-top:calc(6px + var(--st))}main:not(.memo) #ops button{height:52px}#msg{min-height:44px;line-height:1.4;font-size:14px}#note1,#rank{min-height:44px}#best,#trail{min-height:26px}}
 </style>
 <dialog id="board" aria-labelledby="bt"><header><h2 id="bt"></h2><button id="shut" aria-label="×">×</button></header>
 <div id="tabs"><button data-b="week"></button><button data-b="all"></button><button data-b="level"></button></div>
