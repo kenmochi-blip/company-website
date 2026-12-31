@@ -26,3 +26,21 @@ jobs:
         with:
           name: kaeru-test-apk
           path: kaeru-app/android/app/build/outputs/apk/debug/app-debug.apk
+      # ストアに出す形式（AAB）。鍵が登録されていれば署名つき、無ければ組み立てられることの確認だけ
+      - name: ストア用の組み立て
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KAERU_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KAERU_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KAERU_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: upload
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            export KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
+          fi
+          cd android && ./gradlew bundleRelease --no-daemon
+          rm -f "$RUNNER_TEMP/upload.jks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kaeru-store-aab
+          path: kaeru-app/android/app/build/outputs/bundle/release/app-release.aab
