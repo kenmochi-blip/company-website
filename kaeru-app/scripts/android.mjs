@@ -8,7 +8,7 @@ edit(app + 'src/main/AndroidManifest.xml', s => s
   .replace('<activity', '<activity\n            android:screenOrientation="portrait"')
   .replace('android:allowBackup="true"', 'android:allowBackup="false"'));
 edit(res + 'values/strings.xml', s => s.replace('</resources>', `    <string name="admob_app_id" translatable="false">${id}</string>\n</resources>`));
-const names = { ja: 'かえるの最短ジャンプ', es: 'Rana: menos saltos', pt: 'Sapo: menos saltos', fr: 'Grenouille', de: 'Frosch', ko: '개구리 최단 점프', 'zh-rCN': '青蛙最少几跳', 'zh-rTW': '青蛙最少幾跳', 'zh-rHK': '青蛙最少幾跳' };
+const names = { ja: 'かえるの最短ジャンプ', es: 'Rana: menos saltos', pt: 'Sapo: menos saltos', fr: 'Saut de grenouille', de: 'Froschsprung', ko: '개구리 최단 점프', 'zh-rCN': '青蛙最少几跳', 'zh-rTW': '青蛙最少幾跳', 'zh-rHK': '青蛙最少幾跳' };
 for (const [l, n] of Object.entries(names)) {
   mkdirSync(`${res}values-${l}`, { recursive: true });
   writeFileSync(`${res}values-${l}/strings.xml`, `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">${n}</string>\n    <string name="title_activity_main">${n}</string>\n</resources>\n`);
