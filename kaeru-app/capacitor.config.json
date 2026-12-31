@@ -1,6 +1,6 @@
 {
   "appId": "com.smartandsmooth.froghops",
-  "appName": "Frog Fewest Hops",
+  "appName": "Frog: Fewest Hops",
   "webDir": "www",
   "backgroundColor": "#0b5563",
   "plugins": { "SystemBars": { "insetsHandling": "css", "style": "LIGHT" } }
