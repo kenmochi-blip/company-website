@@ -1,6 +1,7 @@
 import { put, del, get } from '@vercel/blob';
 import { seedOf, solved, week } from '../core.js';
 import { headers, tagOf, pathOf } from './_store.js';
+import { bad } from './_names.js';
 const no = (error, status = 400) => Response.json({ error }, { status, headers });
 const int = (n, l, h) => Number.isInteger(n) && n >= l && n <= h;
 export async function POST(request) {
@@ -16,6 +17,7 @@ export async function POST(request) {
 
   const nick = typeof b.nick === 'string' ? [...b.nick.normalize('NFKC').replace(/[\p{C}\s]+/gu, ' ').trim()].slice(0, 12).join('') : '';
   if (!nick) return no('nick');
+  if (bad(nick)) return no('name');
   // 送られた手順を同じ出題で解き直し、最短で解けている分だけを記録として認める
   const seed = seedOf(b.pid), r = b.run, p = b.peak;
   if (!p || !int(p.lv, 1, 999) || !int(p.skip, 0, 99999) || !solved(p.lv, p.skip, seed, p.m)) return no('peak');

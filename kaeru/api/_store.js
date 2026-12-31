@@ -7,6 +7,8 @@ export const headers = {
   'X-Content-Type-Options': 'nosniff',
 };
 export const tagOf = pid => createHash('sha256').update(pid).digest('hex').slice(0, 16);
+// 名前ごとの短い印。通報と非表示を「この人の、この名前」に結びつける
+export const nameKey = (tag, nick) => `${tag}_${createHash('sha256').update(nick).digest('hex').slice(0, 12)}`;
 const pad = n => String(9999 - n).padStart(4, '0');
 export const pathOf = (board, n, at, tag, nick) => `r/${board}/${pad(n)}_${at}_${tag}_${Buffer.from(nick).toString('base64url')}`;
 export function parse(pathname) {
