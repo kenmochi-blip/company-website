@@ -2,7 +2,7 @@
 import { build } from 'esbuild';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 const src = '../kaeru/', { ADMOB_REWARDED: rewarded, ADMOB_INTERSTITIAL: interstitial } = process.env;
-const live = !!(rewarded && interstitial && process.env.ADMOB_APP_ID);
+const live = !!(rewarded && process.env.ADMOB_APP_ID);
 const ADS = live ? { rewarded, interstitial, test: false }
   : { rewarded: 'ca-app-pub-3940256099942544/5224354917', interstitial: 'ca-app-pub-3940256099942544/1033173712', test: true };
 rmSync('www', { recursive: true, force: true }); mkdirSync('www');

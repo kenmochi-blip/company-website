@@ -16,7 +16,7 @@ async function load() {
   loading = false;
 }
 async function loadInter() {
-  if (!started || !config.interstitial || inter) return;
+  if (!started || !config.interstitial || !ADS.interstitial || inter) return;
   try { await AdMob.prepareInterstitial({ adId: ADS.interstitial, isTesting: ADS.test }); inter = true; } catch {}
 }
 async function begin() {

@@ -12,6 +12,7 @@ jobs:
     defaults: { run: { working-directory: kaeru-app } }
     env:
       VERSION_CODE: ${{ github.run_number }}
+      ADMOB_APP_ID: ca-app-pub-5967489165966069~6063589584
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,7 +39,13 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KAERU_KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KAERU_KEYSTORE_PASSWORD }}
           KEY_ALIAS: upload
+          ADMOB_REWARDED: ca-app-pub-5967489165966069/3304875946
         run: |
+          # ここから本番の広告に替える。お試し版には入れない（自分で本番の広告を見ると規約違反になるため）
+          npm run web && npx cap copy android
+          grep -q 'ca-app-pub-5967489165966069/3304875946' android/app/src/main/assets/public/native.js
+          grep -q 'ca-app-pub-5967489165966069~6063589584' android/app/src/main/res/values/strings.xml
+          if grep -q '3940256099942544' android/app/src/main/assets/public/native.js; then echo 'テスト広告が残っている'; exit 1; fi
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
             export KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
